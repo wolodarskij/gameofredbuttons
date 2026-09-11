@@ -1,0 +1,82 @@
+{
+  "ui": {
+    "title": "Game of Red Buttons 2.0",
+    "menu": {
+      "onePlayer": "One Player",
+      "twoPlayers": "Two Players",
+      "aiMatch": "AI Match",
+      "howToPlay": "How to play",
+      "choosePlayer": "Choose Player",
+      "choosePlayer1": "Choose Player 1",
+      "startGame": "Start game!",
+      "back": "Back",
+      "replay": "Replay",
+      "mainMenu": "Main Menu",
+      "stats": "Max size {maxRadius}  |  Growth {growth}/tick\nReliability {reliability}%  |  Dead hand {doomsday}%",
+      "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
+      "next": "Next",
+      "choosePlayer2": "Choose Player 2"
+    },
+    "help": {
+      "text": "Your red button grows while you wait. A bigger button fires more often.\nPress too early and it malfunctions. Then it shrinks and you start over.\n \nA leader who gets hit may fire back one last time. That is the dead hand.\nIt turns your victory into mutually assured destruction.\n \nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nIn two player mode both of you may use the mouse. Fight for it."
+    },
+    "game": {
+      "buttonWorks": "Button works good!",
+      "buttonTooSmall": "Button too small!",
+      "wins": "{name} wins the Game of Red Buttons",
+      "draw": "Mutually assured destruction",
+      "fireChance": "Fire chance {percent}%",
+      "hint": {
+        "onePlayer": "Click your button or press SPACE. Wait for a bigger button, or gamble.",
+        "twoPlayers": "Player 1: SPACE or the mouse.   Player 2: ENTER or the mouse.",
+        "aiMatch": "Sit back and watch the end of the world."
+      }
+    },
+    "story": {
+      "line": "{time} [{tag}] {text}",
+      "tags": {
+        "start": "MATCH",
+        "malfunction": "PRESS",
+        "fired": "PRESS",
+        "doomsday": "DEAD HAND",
+        "end": "END"
+      },
+      "start": "{p1} vs {p2}",
+      "malfunction": "{name} | size {radius} | MALFUNCTION: {reason}",
+      "malfunctions": "{name} | size {radius} | MALFUNCTION x{count}: {reason}",
+      "genericReason": "button too small",
+      "fired": "{name} | size {radius} | FIRED",
+      "doomsdayFired": "{name} | automatic press | FIRED",
+      "doomsdayFailed": "{name} | automatic press | NO EFFECT",
+      "win": "{name} wins",
+      "draw": "no winner | mutually assured destruction",
+      "skipped": "... {count} earlier entries skipped"
+    }
+  },
+  "players": {
+    "trump": {
+      "name": "Very Stable Genius",
+      "quotes": [],
+      "malfunctionReasons": [],
+      "description": "Huge button, grows fast.\nWorks as advertised.\nAfter him, nobody knows the codes."
+    },
+    "kim": {
+      "name": "The Shining Sun",
+      "quotes": [],
+      "malfunctionReasons": [],
+      "description": "Small, slow button.\nOld hardware, some misfires.\nThe dead hand never sleeps."
+    },
+    "putin": {
+      "name": "Mr. Huilo",
+      "quotes": [],
+      "malfunctionReasons": [],
+      "description": "Small button, half cardboard.\nFires when it feels like it.\nStill talks about the big one."
+    },
+    "agi": {
+      "name": "General Intelligence",
+      "quotes": [],
+      "malfunctionReasons": [],
+      "description": "Grows while you read this.\nNever malfunctions. Never forgets.\nAlways fires back."
+    }
+  }
+}

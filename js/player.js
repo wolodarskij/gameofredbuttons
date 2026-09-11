@@ -1,101 +1,145 @@
-class Player{
-    constructor(gameManager, button, nuclear, name, image){
-        this.gameManager=gameManager;
-        this.button=button;
-        this.button.player=this;
-        this.nuclear=nuclear;
-        this.name=name;
-        this.label= new TextLabel(gameManager.paper, button.x, button.y+65,  this.name, 30);
+// A player: one leader, one button, one blast area.
+
+class Player {
+    // config: { id, name, image, country, stats } from GameManager.players.
+    constructor(gameManager, button, nuclear, config) {
+        const half = LAYOUT.AVATAR_SIZE / 2;
+        this.gameManager = gameManager;
+        this.button = button;
+        this.button.player = this;
+        this.nuclear = nuclear;
+        this.id = config.id;
+        this.name = config.name;
+        this.country = config.country;
+        this.stats = config.stats;
+        this.button.configure(this.stats);
+        this.state = PLAYER_STATE.ALIVE;
+
+        this.avatar = gameManager.paper.image(config.image, button.x - half, button.y - half, LAYOUT.AVATAR_SIZE, LAYOUT.AVATAR_SIZE);
+        this.label = new TextLabel(gameManager.paper, button.x, this.labelY(0), this.name, TEXT_SIZE.LABEL);
+        this.chance = new TextLabel(gameManager.paper, button.x, this.labelY(0) + 26, "", TEXT_SIZE.SMALL).asBody();
+        // The face sits on the button. Mouse events go through it to the hit area.
+        this.avatar.node.style.pointerEvents = "none";
+        this.button.hit.toFront();
+        this.chance.label.toBack();
+        this.label.label.toBack();
+        this.onRadiusChange(this.button.radius);
         this.button.startGrowing();
-        this.alive=1;
-		this.avatar =gameManager.paper.image(image, button.x-50, button.y-50, 100, 100);
-		this.label.label.toBack();
-		this.avatar.toBack();
     }
 
-    goingNuclear(radius){
-	//	console.log("GOING NUCLEAR", this.name);
-	   	var self=this;
-	    var r=Math.random()*20;
-	    if (/*true*/ r<Math.sqrt(radius)){
-            self.button.hideButton();   
-			if (self.alive==1){
-			    self.label.animateCaption("Button works good!");
-				self.alive=2;
-				self.playerShot();
-			}
-		
-			self.gameManager.nuclearBlast(this);
-
-		}
-	    else {			
-			if (self.alive==1){
-		   			self.label.animateCaption("Button too small!");
-					setTimeout(function(){self.label.animateCaption(self.name); }, self.gameManager.speed*20);
-					self.resetAvatar();
-					setTimeout(function(){self.reactivatePlayer();}, this.gameManager.speed*5);
-			}else {
-		//		console.log("DOOMSDAY NOT SUCCEED", this.name);
-				self.gameManager.endGame();
-			}
-    	}
-    }   
-        
-    reactivatePlayer(){
-		if (this.alive==1){	
-			this.button.startButton();
-		}
+    // Y position of the name label for a given extra radius.
+    labelY(r) {
+        return this.button.y + LAYOUT.AVATAR_SIZE / 2 + 15 + (r > 0 ? 0.5 * r - LAYOUT.AVATAR_SIZE / 4 : 0);
     }
 
-	resetAvatar(){
-		this.avatar.animate({"x":this.button.x-50, "y":this.button.y-50, "width":100, "height":100}, this.gameManager.speed*5, "bounce");
-		this.label.label.animate({"y":this.button.y+65}, this.gameManager.speed*5, "bounce");
+    // Chance in percent that a press fires at the given radius.
+    fireChance(radius) {
+        const chance = Math.sqrt(radius) * this.stats.reliability / RULES.FIRE_ROLL_MAX;
+        return Math.min(100, Math.round(chance * 100));
+    }
 
-	}
+    onRadiusChange(radius) {
+        this.chance.setText(t("ui.game.fireChance", { percent: this.fireChance(radius) }));
+    }
 
-	resizeAvatar(r){
-		this.avatar.attr({"x":this.button.x-25-r*0.5, "y":this.button.y-25-r*0.5, "width":r+50, "height":r+50});
-		this.label.label.attr("y", this.button.y+25+0.5*r+15);
-	}
+    onButtonHidden() {
+        this.chance.hide();
+    }
 
-    killPlayer(){
-		if (this.alive==0){
-			return;
-		}
-	//	console.log("killing "+this.name );
-		if (this.alive==1){
-			this.alive=0;
-			this.doomsdayWeapon();
-		}
-		else{
-			this.alive=0;
-		}
+    onButtonShown() {
+        this.chance.show();
+    }
 
+    // The button was pressed. A bigger radius and a higher reliability give a higher chance to fire.
+    goingNuclear(radius) {
+        const speed = this.gameManager.speed;
+        radius = Math.round(radius);
+        const roll = Math.random() * RULES.FIRE_ROLL_MAX;
+        const fired = roll < Math.sqrt(radius) * this.stats.reliability;
+
+        if (this.state === PLAYER_STATE.ALIVE) {
+            this.gameManager.logger.press(this, radius, fired);
+        } else {
+            this.gameManager.logger.doomsday(this, fired);
+        }
+
+        if (fired) {
+            this.button.flash();
+            this.button.hideButton();
+            if (this.state === PLAYER_STATE.ALIVE) {
+                this.label.setText(t("ui.game.buttonWorks"));
+                this.state = PLAYER_STATE.WINNER;
+                this.playerShot();
+            }
+            this.gameManager.nuclearBlast(this);
+            return;
+        }
+
+        if (this.state === PLAYER_STATE.ALIVE) {
+            this.button.shake();
+            Button.shake([this.avatar]);
+            this.label.setText(t("ui.game.buttonTooSmall"));
+            setTimeout(() => this.label.setText(this.name), speed * 20);
+            this.resetAvatar();
+            setTimeout(() => this.reactivatePlayer(), speed * 5);
+        } else {
+            // The doomsday device did not fire. The game ends.
+            this.gameManager.endGame();
+        }
+    }
+
+    reactivatePlayer() {
+        if (this.state === PLAYER_STATE.ALIVE) {
+            this.button.startButton();
+        }
+    }
+
+    resetAvatar() {
+        const half = LAYOUT.AVATAR_SIZE / 2;
+        const speed = this.gameManager.speed;
+        this.avatar.animate({ "x": this.button.x - half, "y": this.button.y - half, "width": LAYOUT.AVATAR_SIZE, "height": LAYOUT.AVATAR_SIZE }, speed * 5, "bounce");
+        this.label.label.animate({ "y": this.labelY(0) }, speed * 5, "bounce");
+        this.chance.label.animate({ "y": this.labelY(0) + 26 }, speed * 5, "bounce");
+    }
+
+    resizeAvatar(r) {
+        const half = LAYOUT.AVATAR_SIZE / 2;
+        this.avatar.attr({ "x": this.button.x - half / 2 - r * 0.5, "y": this.button.y - half / 2 - r * 0.5, "width": r + half, "height": r + half });
+        this.label.label.attr("y", this.labelY(r));
+        this.chance.label.attr("y", this.labelY(r) + 26);
+    }
+
+    killPlayer() {
+        if (this.state === PLAYER_STATE.DEAD) {
+            return;
+        }
+        const wasAlive = this.state === PLAYER_STATE.ALIVE;
+        this.state = PLAYER_STATE.DEAD;
+        if (wasAlive) {
+            this.doomsdayWeapon();
+        }
+
+        const speed = this.gameManager.speed;
         this.nuclear.nuclearBlast();
-		this.avatar.animate({"x":this.nuclear.x+this.nuclear.width/2-110, "y":this.nuclear.y+10, "width":200, "height":200}, this.gameManager.speed*10, "bounce");
-		this.avatar.animate({"opacity":0.1}, this.gameManager.speed*50, "bounce");
-		//this.label.label.animate({"x":this.nuclear.x+this.nuclear.width/2-110, "y":this.nuclear.y+300, "width":200, "height":200}, this.gameManager.speed*10, "bounce");
-		//this.label.label.toFront();
-
-		this.label.label.hide();
-		this.avatar.toFront();
-        this.button.fadeAway();
-
-    }
-
-	 playerShot(){
-	//	this.avatar.hide();
-	//	this.label.label.hide();
-     //   this.alive=false;
+        this.avatar.animate({ "x": this.nuclear.x + this.nuclear.width / 2 - 110, "y": this.nuclear.y + 10, "width": 200, "height": 200 }, speed * 10, "bounce");
+        this.avatar.animate({ "opacity": 0.1 }, speed * 50, "bounce");
+        this.label.label.hide();
+        this.chance.hide();
+        this.avatar.toFront();
         this.button.fadeAway();
     }
 
-	doomsdayWeapon(){
-	//	console.log("DOOMSDAY", this.name);
-	if (Math.random()<0.5)
-		this.button.pressButton();
-	else
-		this.gameManager.endGame();
-	}
+    playerShot() {
+        this.button.fadeAway();
+    }
 
+    // A dead player can fire back one time.
+    doomsdayWeapon() {
+        if (Math.random() < this.stats.doomsdayChance) {
+            this.button.pressButton();
+        } else {
+            this.gameManager.logger.doomsday(this, false);
+            this.gameManager.endGame();
+        }
+    }
 }

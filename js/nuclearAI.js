@@ -1,56 +1,52 @@
-class NuclearAI extends Player{
-	constructor(gameManager, button, nuclear, name, image){
-		super(gameManager, button, nuclear, name, image);
-		var self=this;
-		this.agression=6;//Math.round(Math.random()*20)+1;
-		this.defence=9;Math.round(Math.random()*20)+1;
-		this.startInterval();	
-	}
+// A player controlled by the computer.
 
-	playerShot(){
-		super.playerShot();
-		this.stopInterval();
-	}
+class NuclearAI extends Player {
+    constructor(gameManager, button, nuclear, config) {
+        super(gameManager, button, nuclear, config);
+        this.aggression = this.stats.aiAggression;
+        this.defence = this.stats.aiDefence;
+        this.interval = null;
+        this.startInterval();
+    }
 
-    killPlayer(){
-		super.killPlayer();
-		this.stopInterval();
-	}
-	
-	pressOrNot(){
-	//	console.log(this);
-		var self=this;
-	//	console.log("Interval called");
-		var rndm=Math.random();
+    playerShot() {
+        super.playerShot();
+        this.stopInterval();
+    }
 
-		var offence=rndm*Math.sqrt(this.button.radius);
-		var defence=rndm*Math.sqrt(this.gameManager.otherPlayer().button.radius);
+    killPlayer() {
+        super.killPlayer();
+        this.stopInterval();
+    }
 
-		if (offence<this.agression && defence<this.defence){
-			this.stopInterval();
-			this.button.pressButton();
-		}
-	}
-    reactivatePlayer(){
-		super.reactivatePlayer();
-		if (this.alive==1){		
-			this.startInterval();
-	//		console.log("REACTIVATE INTERVAL");
-		}
-	}
-	startInterval(){
-		var self=this;
-		this.stopInterval();
-		this.interval=setInterval(function(){self.pressOrNot();}, this.gameManager.speed*10);
-	//	console.log("START INTERVAL");
-	}
-		
-	stopInterval(){
-		if (this.interval){
-			clearInterval(this.interval);
-			this.interval=null;
-	//		console.log("STOP INTERVAL", this.name);
-		}
-	}
-	
+    // Presses the button when the own button is big and the enemy button is small.
+    pressOrNot() {
+        const roll = Math.random();
+        const offence = roll * Math.sqrt(this.button.radius);
+        const defence = roll * Math.sqrt(this.gameManager.otherPlayer(this).button.radius);
+
+        if (offence < this.aggression && defence < this.defence) {
+            this.stopInterval();
+            this.button.pressButton();
+        }
+    }
+
+    reactivatePlayer() {
+        super.reactivatePlayer();
+        if (this.state === PLAYER_STATE.ALIVE) {
+            this.startInterval();
+        }
+    }
+
+    startInterval() {
+        this.stopInterval();
+        this.interval = setInterval(() => this.pressOrNot(), this.gameManager.speed * RULES.AI_THINK_TICKS);
+    }
+
+    stopInterval() {
+        if (this.interval) {
+            clearInterval(this.interval);
+            this.interval = null;
+        }
+    }
 }

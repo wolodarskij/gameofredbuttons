@@ -1,34 +1,34 @@
+// The explosion picture that grows over a player when a button fires.
+
 class NuclearBlast {
     constructor(gameManager, x, y, width, height) {
-        var self = this;
         this.paper = gameManager.paper;
-        this.color = "#ee0000";
-
+        this.gameManager = gameManager;
         this.x = x;
         this.y = y;
         this.width = width;
         this.height = height;
-        this.gameManager = gameManager;
-        this.rad = 8;
+        this.explosion = null;
     }
 
     nuclearInit() {
-        var self = this;
-        self.explosion = self.paper.image(NUCLEAR_IMAGE, self.x, self.y, self.width, self.height);
-        self.explosion.attr("width", 0);
-        self.explosion.attr("height", 0);
-        self.explosion.attr("x", self.x + self.width / 2);
-        self.explosion.attr("y", self.y + self.height);
-        self.explosion.animate({ "height": self.height, "y": self.y }, self.gameManager.speed * 5, "bounce");
-        self.explosion.animate({ "width": self.width, "x": self.x }, self.gameManager.speed * 6, "bounce");
+        const speed = this.gameManager.speed;
+        this.explosion = this.paper.image(DATA.NUCLEAR_IMAGE, this.x, this.y, this.width, this.height);
+        this.explosion.attr("width", 0);
+        this.explosion.attr("height", 0);
+        this.explosion.attr("x", this.x + this.width / 2);
+        this.explosion.attr("y", this.y + this.height);
+        this.explosion.animate({ "height": this.height, "y": this.y }, speed * 5, "bounce");
+        this.explosion.animate({ "width": this.width, "x": this.x }, speed * 6, "bounce");
     }
+
     nuclearReset() {
-        if (this.explosion)
+        if (this.explosion) {
             this.explosion.remove();
+        }
     }
 
     nuclearBlast() {
-        var self = this;
         this.nuclearReset();
         this.nuclearInit();
     }

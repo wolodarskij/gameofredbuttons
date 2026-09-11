@@ -1,16 +1,8 @@
-class HumanPlayer extends Player{
-    constructor(gameManager, button, nuclear, name, image){
-        super(gameManager, button, nuclear,  name, image);
-        button.initInput(this);
-    }
+// A player controlled by mouse or keyboard.
 
-    killPlayer(){
-        super.killPlayer();
-    //    this.button.disableInput();
+class HumanPlayer extends Player {
+    constructor(gameManager, button, nuclear, config) {
+        super(gameManager, button, nuclear, config);
+        button.initInput();
     }
-
-    reactivatePlayer(){
-		super.reactivatePlayer();
-	//	this.button.initInput(this);
-	}
 }

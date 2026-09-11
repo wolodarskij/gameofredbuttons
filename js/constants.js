@@ -1,0 +1,127 @@
+// Game constants. Change game rules and layout here, not in the game files.
+
+const GAME_MODE = { ONE_PLAYER: 1, TWO_PLAYERS: 2, AI_MATCH: 3 };
+// String keys for each mode, used for ui.game.hint.<key>.
+const GAME_MODE_KEY = { 1: "onePlayer", 2: "twoPlayers", 3: "aiMatch" };
+
+const PLAYER_STATE = { DEAD: 0, ALIVE: 1, WINNER: 2 };
+
+// Values of KeyboardEvent.key.
+const KEY = { ENTER: "Enter", SPACE: " " };
+
+const COLORS = {
+    BACKGROUND: "#faf7f2",
+    INK: "#1b1b1b",
+    MUTED: "#5f5a55",
+    RED: "#d81e1e",
+    RED_DARK: "#800000",
+    PANEL: "#ffffff",
+    BUTTON_FILL: "r(0.4, 0.35)#ff6a6a-#e01010:70-#a80000",
+    BUTTON_STROKE: "#7a0000",
+    BUTTON_STROKE_HOVER: "#ffb0b0",
+    BUTTON_SHADOW: "#000000",
+    FLASH: "#ffffff",
+    TEXT: "#1b1b1b",
+    TEXT_HOVER: "#d81e1e",
+    SELECT_RING: "#d81e1e"
+};
+
+const FONT = {
+    FAMILY: "Strangelove",
+    WEIGHT: "bold",
+    BODY: "'Segoe UI', Helvetica, Arial, sans-serif",
+    MONO: "Consolas, 'Courier New', monospace"
+};
+
+// Type scale. Use these sizes, do not invent new ones.
+const TEXT_SIZE = {
+    TITLE: 56,
+    HEADING: 40,
+    MENU: 36,
+    LABEL: 26,
+    BODY: 20,
+    SMALL: 16,
+    LOG: 15
+};
+
+const LAYOUT = {
+    STAGE_WIDTH: 1200,
+    STAGE_HEIGHT: 700,
+    CENTER_X: 600,
+    BUTTON_MIN_RADIUS: 10,
+    BUTTON_MAX_RADIUS: 200,
+    BUTTON_HIT_MIN_RADIUS: 28,
+    HOVER_DOT_RADIUS: 6,
+    HOVER_DOT_GAP: 22,
+    BUTTON_Y: 320,
+    SHADOW_OFFSET: { x: 4, y: 6 },
+    PRESS_SINK: 0.9,
+    FLASH_SCALE: 2.2,
+    SHAKE_PX: 8,
+    SHAKE_STEPS: 5,
+    HINT_Y: 640,
+    BUTTON_X: [300, 900],
+    BLAST_X: [50, 650],
+    BLAST_Y: 50,
+    BLAST_SIZE: 500,
+    AVATAR_SIZE: 100,
+    AVATAR_GROW_RADIUS: 50,
+    // Main menu
+    HERO_Y: 120,
+    HERO_RADIUS: 60,
+    HERO_PULSE: 1.08,
+    HERO_PULSE_MS: 700,
+    HERO_BLAST_SIZE: 360,
+    HERO_BLAST_MS: 1600,
+    MENU_TITLE_Y: 225,
+    MENU_FIRST_Y: 305,
+    MENU_STEP: 58,
+    DISCLAIMER_Y: 660,
+    // Player selection
+    CHOOSE_TITLE_Y: 110,
+    CHOOSE_AVATAR_Y: 190,
+    CHOOSE_AVATAR_PITCH: 290,
+    CHOOSE_RING_RADIUS: 64,
+    CHOOSE_ACTION_Y: 560,
+    CHOOSE_BACK_Y: 615,
+    // Help
+    HELP_TEXT_Y: 330,
+    HELP_BACK_Y: 560,
+    // In game
+    GAME_TITLE_Y: 40,
+    TITLE_PANEL: { x: 200, y: 8, w: 800, h: 64, r: 12 },
+    END_MENU_Y: [450, 505],
+    END_PANEL: { x: 440, y: 412, w: 320, h: 130, r: 14 },
+    STORY_X: 230,
+    STORY_Y: 630,
+    STORY_PANEL: { x: 200, y: 570, w: 800, h: 120, r: 10 },
+    STORY_MAX_LINES: 6,
+    STORY_TAG_WIDTH: 9,
+    PANEL_OPACITY: 0.88
+};
+
+const RULES = {
+    TICK_MS: 100,
+    FIRE_ROLL_MAX: 20,
+    AI_THINK_TICKS: 10
+};
+
+// Per-player stats. data/players.json can override each value.
+// growth: radius gain per tick. maxRadius: button size limit.
+// reliability: multiplies sqrt(radius) in the fire test (1.0 = normal).
+// doomsdayChance: chance of one automatic press after death.
+// aiAggression / aiDefence: thresholds for the computer player.
+const DEFAULT_STATS = {
+    growth: 1,
+    maxRadius: 200,
+    reliability: 1.0,
+    doomsdayChance: 0.5,
+    aiAggression: 6,
+    aiDefence: 9
+};
+
+const DATA = {
+    STRINGS: "data/strings.json",
+    PLAYERS: "data/players.json",
+    NUCLEAR_IMAGE: "svg/nuclear-explosions.svg"
+};

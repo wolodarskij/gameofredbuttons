@@ -1,128 +1,77 @@
-const PLAYERS = [{ "name": "Very Stable Genius", "image": "svg/trump.svg" }, { "name": "The Shining Sun", "image": "svg/kim.svg" }, { "name": "Mr. Novichok", "image": "svg/putin.svg" }];
-const NUCLEAR_IMAGE = "svg/nuclear-explosions.svg";
-
-class TextLabel {
-    constructor(paper, x, y, startText, size) {
-        this.paper = paper;
-        this.label = paper.text(x, y, startText).attr("font-size", size).attr("font-family", "Strangelove").attr("font-weight", "bold");
-        this.x = x;
-        this.y = y;
-        this.size = size;
-    }
-
-    hide() {
-        this.label.hide();
-    }
-    show() {
-        this.label.show();
-    }
-    animateCaption(newCaption) {
-        this.label.attr("text", newCaption);
-        /*
-            var self=this;
-            var newText=this.paper.text(this.x, this.y, newCaption).attr("font-size", this.size).attr("font-family", "Strangelove").attr("font-weight", "bold");
-            this.label.remove();
-            this.label=newText;*/
-    }
-}
+// Controls one match: builds the players, reacts to blasts, ends the game.
 
 class GameManager {
-    constructor(raphael) {
-        var self = this;
-        this.paper = raphael;
-        this.speed = 100;
-        this.menu = new Menu(this, PLAYERS);
-        this.resize();
-
+    // players: array of { id, name, image, country, stats }, joined from data/players.json and data/strings.json.
+    constructor(paper, players) {
+        this.paper = paper;
+        this.players = players;
+        this.speed = RULES.TICK_MS;
         this.game = false;
-
-        window.onresize = function () {
-            self.resize();
-        }
-
+        this.mode = null;
+        this.matchPlayers = [];
         this.logger = new Logger();
-        this.simulations = 1;
 
-        document.onkeypress = function (event) {
-            if (self.game != true)
-                return;
-            if (event.which == 13 && self.mode == 2) {
-                self.buttons[1].pressButton();
+        this.menu = new Menu(this, this.players);
+
+        document.addEventListener("keydown", (event) => {
+            if (!this.game || event.repeat) return;
+            if (event.key === KEY.ENTER && this.mode === GAME_MODE.TWO_PLAYERS) {
+                this.buttons[1].pressButton();
                 event.preventDefault();
             }
-            if (event.which == 32 && self.mode != 3) {
-                self.buttons[0].pressButton();
+            if (event.key === KEY.SPACE && this.mode !== GAME_MODE.AI_MATCH) {
+                this.buttons[0].pressButton();
                 event.preventDefault();
             }
-        };
+        });
     }
 
-    resize() {
-        var width = 1200;
-        var height = 700;
-        if (window.innerWidth < 1200) {
-            this.paper.DOM.style.left = 0;
-            width = 1200 / window.innerWidth * 1200;
+    // Picks a random opponent that is not the given player index.
+    randomOpponent(playerIndex) {
+        const others = [];
+        for (let i = 0; i < this.players.length; i++) {
+            if (i !== playerIndex) others.push(i);
         }
-        else {
-            this.paper.DOM.style.left = (window.innerWidth - 1200) / 2;
-        }
-
-        if (window.innerHeight < 700 && window.innerWidth < 1200) {
-            this.paper.DOM.style.top = 0;
-            height = 700 / window.innerWidth * 700;
-        }
-        else {
-            if (window.innerHeight > 700)
-                this.paper.DOM.style.top = (window.innerHeight - 700) / 2;
-        }
-
-        this.paper.setViewBox(0, 0, width, height);
+        return others[Math.floor(Math.random() * others.length)];
     }
 
-    initGame(mode, player, player2) {
+    initGame(mode, playerIndex, player2Index) {
         this.clearScreen();
 
-		
-		if (player2==null){
-			var pl=[];
-			
-			for (var i in PLAYERS){
-				if (i!=player){
-					pl.push(i);
-				}
-			}
-			player2=pl[Math.floor(Math.random()*pl.length)];
-		}
-		
-        this.nuclear = [];
-        this.nuclear.push(new NuclearBlast(this, 50, 50, 500, 500));
-        this.nuclear.push(new NuclearBlast(this, 650, 50, 500, 500));
+        if (player2Index === null || player2Index === undefined) {
+            player2Index = this.randomOpponent(playerIndex);
+        }
+        this.lastPlayers = [playerIndex, player2Index];
 
-        this.buttons = [];
-        this.buttons.push(new Button(this, 10, 200, 300, 300));
-        this.buttons.push(new Button(this, 10, 200, 900, 300));
+        this.nuclear = [
+            new NuclearBlast(this, LAYOUT.BLAST_X[0], LAYOUT.BLAST_Y, LAYOUT.BLAST_SIZE, LAYOUT.BLAST_SIZE),
+            new NuclearBlast(this, LAYOUT.BLAST_X[1], LAYOUT.BLAST_Y, LAYOUT.BLAST_SIZE, LAYOUT.BLAST_SIZE)
+        ];
+
+        this.buttons = [
+            new Button(this, LAYOUT.BUTTON_MIN_RADIUS, LAYOUT.BUTTON_MAX_RADIUS, LAYOUT.BUTTON_X[0], LAYOUT.BUTTON_Y),
+            new Button(this, LAYOUT.BUTTON_MIN_RADIUS, LAYOUT.BUTTON_MAX_RADIUS, LAYOUT.BUTTON_X[1], LAYOUT.BUTTON_Y)
+        ];
 
         this.mode = mode;
-        this.players = [];
         this.shots = 0;
 
-        if (mode == 1) {
-            this.players.push(new HumanPlayer(this, this.buttons[0], this.nuclear[0], PLAYERS[player].name, PLAYERS[player].image));
-            this.players.push(new NuclearAI(this, this.buttons[1], this.nuclear[1], PLAYERS[player2].name, PLAYERS[player2].image));
+        const PLAYER_TYPES = {
+            [GAME_MODE.ONE_PLAYER]: [HumanPlayer, NuclearAI],
+            [GAME_MODE.TWO_PLAYERS]: [HumanPlayer, HumanPlayer],
+            [GAME_MODE.AI_MATCH]: [NuclearAI, NuclearAI]
+        };
+        const types = PLAYER_TYPES[mode];
+        const configs = [this.players[playerIndex], this.players[player2Index]];
+
+        this.matchPlayers = [];
+        for (let i = 0; i < 2; i++) {
+            this.matchPlayers.push(new types[i](this, this.buttons[i], this.nuclear[i], configs[i]));
         }
 
-        if (mode == 2) {
-            this.players.push(new HumanPlayer(this, this.buttons[0], this.nuclear[0], PLAYERS[player].name, PLAYERS[player].image));
-            this.players.push(new HumanPlayer(this, this.buttons[1], this.nuclear[1], PLAYERS[player2].name, PLAYERS[player2].image));
-        }
-
-        if (mode == 3) {
-            this.players.push(new NuclearAI(this, this.buttons[0], this.nuclear[0], PLAYERS[player].name, PLAYERS[player].image));
-            this.players.push(new NuclearAI(this, this.buttons[1], this.nuclear[1], PLAYERS[player2].name, PLAYERS[player2].image));
-        }
-
-        this.label = new TextLabel(this.paper, 600, 40, "Game of Red Buttons", 50);
+        this.label = new TextLabel(this.paper, LAYOUT.CENTER_X, LAYOUT.GAME_TITLE_Y, t("ui.title"), TEXT_SIZE.TITLE);
+        this.hint = new TextLabel(this.paper, LAYOUT.CENTER_X, LAYOUT.HINT_Y, t("ui.game.hint." + GAME_MODE_KEY[mode]), TEXT_SIZE.SMALL).asBody();
+        this.logger.start(this.matchPlayers);
 
         this.game = true;
     }
@@ -130,93 +79,71 @@ class GameManager {
     clearScreen() {
         this.paper.clear();
     }
-    nuclearBlast(player) {
-        //	console.log("BLAST BY", player.name);
-        var self = this;
-        this.shots++;
-        var shots = this.shots;
-        //		console.log("BLASTS", this.shots);
 
-        for (var i in this.players) {
-            if (this.players[i] != player)
-                this.players[i].killPlayer();
+    // A button fired. Kills all other players. The second blast ends the game.
+    nuclearBlast(player) {
+        this.shots++;
+        const shots = this.shots;
+
+        for (const other of this.matchPlayers) {
+            if (other !== player) other.killPlayer();
         }
 
         if (shots > 1) {
-            //			console.log("END GAME AFTER NUCLEAR BLAST");
             this.endGame();
         }
     }
 
     endGame() {
+        if (!this.game) return;
         this.game = false;
-        var self = this;
-        //		console.log("END GAME");
 
-        var draw = true;
-        for (var i in this.players) {
-            if (this.players[i].alive == 2) {
-                this.label.animateCaption(this.players[i].name + " wins the Game of Red Buttons");
-                this.players[i].playerShot();
-                draw = false;
+        let winner = null;
+        for (const player of this.matchPlayers) {
+            if (player.state === PLAYER_STATE.WINNER) {
+                winner = player;
                 break;
             }
         }
 
-        if (draw) {
-            this.label.animateCaption("Mutually assured destruction");
+        // A panel keeps the result readable over the explosions.
+        TextLabel.makePanel(this.paper, LAYOUT.TITLE_PANEL);
+        this.label.label.toFront();
+        if (winner) {
+            this.label.setText(t("ui.game.wins", { name: winner.name }));
+            winner.playerShot();
+        } else {
+            this.label.setText(t("ui.game.draw"));
         }
 
-        //	if (this.mode==1 || this.mode==2)
-
-        this.menuButton();
-
-        /*				if (this.mode==3){
-                    //		this.simulations--;
-
-                    //		console.log(this.logger);
-                            if (this.simulations>0){
-                        //		this.logger.addLogEntry(this.players);
-                        //		setTimeout(function(){self.initGame(3, 0);}, 10*self.speed)
-                            }
-                            else    {
-                                this.speed=100;
-                            }
-                        }*/
+        this.logger.end(winner);
+        this.hint.hide();
+        this.showStory();
+        this.endMenu();
     }
 
-    menuButton() {
-        var self = this;
-        this.replay = new TextLabel(this.paper, 600, 450, "Replay", 50);
-        this.replay.label.hover();
+    showStory() {
+        const text = this.logger.storyText(LAYOUT.STORY_MAX_LINES);
+        TextLabel.makePanel(this.paper, LAYOUT.STORY_PANEL);
+        this.story = new TextLabel(this.paper, LAYOUT.STORY_X, LAYOUT.STORY_Y, text, TEXT_SIZE.LOG).asLog();
+    }
 
-        this.replay.label.click(function () {
-            //      console.log(self.menu);
-            self.initGame(self.mode, self.menu.selectedPlayer);
-        });
-        this.replay.label.hover(
-            function () { this.attr({ "fill": "#ee0000", "cursor": "pointer" }); },
-            function () { this.attr({ "fill": "#000000", "cursor": "default" }); },
-        );
+    endMenu() {
+        TextLabel.makePanel(this.paper, LAYOUT.END_PANEL);
+        this.replay = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[0], t("ui.menu.replay"), TEXT_SIZE.MENU,
+            () => this.initGame(this.mode, this.lastPlayers[0], this.lastPlayers[1]));
 
-        this.menuB = new TextLabel(this.paper, 600, 500, "Main Menu", 50);
-        this.menuB.label.hover();
-
-        this.menuB.label.click(function () {
-            self.clearScreen();
-            self.menu.initMenu(PLAYERS);
-            //		self.gameManager.initGame();
-        });
-        this.menuB.label.hover(
-            function () { this.attr({ "fill": "#ee0000", "cursor": "pointer" }); },
-            function () { this.attr({ "fill": "#000000", "cursor": "default" }); },
-        );
+        this.menuB = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[1], t("ui.menu.mainMenu"), TEXT_SIZE.MENU,
+            () => {
+                this.clearScreen();
+                this.menu.initMenu(this.players);
+            });
     }
 
     otherPlayer(player) {
-        for (var i in this.players) {
-            if (this.players[i] != player)
-                return this.players[i];
+        for (const other of this.matchPlayers) {
+            if (other !== player) return other;
         }
+        return null;
     }
 }

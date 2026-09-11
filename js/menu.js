@@ -1,92 +1,193 @@
+// Main menu, player selection and help screen.
+
 class Menu {
     constructor(gameManager, players) {
-        var self = this;
-
         this.gameManager = gameManager;
-        this.paper = this.gameManager;
+        this.paper = gameManager.paper;
         this.initMenu(players);
     }
 
     initMenu(players) {
-        var self = this;
-        this.gameManager.game = false;
-        this.startMenu = [];
-        this.startMenu["onePlayerMode"] = this.buttonPrepare(function () { self.hideMenu(self.startMenu); self.showMenu(self.choosePlayerMenu); }, 600, 200, "One Player", 40);
-        this.startMenu["twoPlayerMode"] = this.buttonPrepare(function () { self.hideMenu(self.startMenu); self.showMenu(self.choosePlayer2Menu); }, 600, 250, "Two Players", 40);
-        this.startMenu["autoSimulaton"] = this.buttonPrepare(function () { self.gameManager.initGame(3, Math.floor(Math.random()*PLAYERS.length)); }, 600, 300, "AI Match", 40);
-        this.startMenu["help"] = this.buttonPrepare(function () { self.hideMenu(self.startMenu); self.showMenu(self.helpText); }, 600, 350, "How to play", 40);
-
-        this.choosePlayerMenu = [];
-        this.choosePlayerMenu["avatars"] = [];
-        this.choosePlayerMenu["choosePlayer"] = new TextLabel(this.gameManager.paper, 600, 200, "Choose Player", 40);
-        this.choosePlayerMenu["start"] = this.buttonPrepare(function () { self.gameManager.initGame(1, self.selectedPlayer); }, 600, 400, "Start game!", 40);
-        this.choosePlayerMenu["back"] = this.buttonPrepare(function () { self.showMenu(self.startMenu); self.hideMenu(self.choosePlayerMenu); }, 600, 450, "Back", 40);
-
-        this.choosePlayer2Menu = [];
-        this.choosePlayer2Menu["avatars"] = this.choosePlayerMenu["avatars"];
-        this.choosePlayer2Menu["choosePlayer"] = new TextLabel(this.gameManager.paper, 600, 200, "Choose Player 1", 40);
-        this.choosePlayer2Menu["start"] = this.buttonPrepare(function () { self.gameManager.initGame(2, self.selectedPlayer); }, 600, 400, "Start game!", 40);
-        this.choosePlayer2Menu["back"] = this.buttonPrepare(function () { self.showMenu(self.startMenu); self.hideMenu(self.choosePlayer2Menu); }, 600, 450, "Back", 40);
-
+        const gm = this.gameManager;
+        const x = LAYOUT.CENTER_X;
+        gm.game = false;
         this.selectedPlayer = 0;
+        this.selectedPlayer2 = 0;
 
-        for (var i in players) {
-            (function (j) {
-                self.choosePlayerMenu.avatars.push(self.gameManager.paper.image(players[i].image, 500 + j * 100 - 50 * (players.length - 2), 250, 100, 100).attr("opacity", 0.5));
-                self.choosePlayerMenu.avatars[j].mousein = function () { this.attr("opacity", 1); }
-                self.choosePlayerMenu.avatars[j].mousemout = function () { var op = 0.5; if (self.selectedPlayer == j) op = 1; this.attr("opacity", op); }
-                self.choosePlayerMenu.avatars[j].hover(function () { self.choosePlayerMenu.avatars[j].mousein() }, function () { self.choosePlayerMenu.avatars[j].mousemout() });
+        // Main menu: hero button, title, entries, disclaimer.
+        let y = LAYOUT.MENU_FIRST_Y;
+        const next = () => { const current = y; y += LAYOUT.MENU_STEP; return current; };
+        this.startMenu = {
+            hero: this.makeHero(x, LAYOUT.HERO_Y, LAYOUT.HERO_RADIUS),
+            title: new TextLabel(this.paper, x, LAYOUT.MENU_TITLE_Y, t("ui.title"), TEXT_SIZE.TITLE),
+            onePlayerMode: this.button(x, next(), t("ui.menu.onePlayer"), () => this.goTo(this.startMenu, this.choosePlayerMenu)),
+            twoPlayerMode: this.button(x, next(), t("ui.menu.twoPlayers"), () => this.goTo(this.startMenu, this.choosePlayer1Menu)),
+            aiMatch: this.button(x, next(), t("ui.menu.aiMatch"), () => gm.initGame(GAME_MODE.AI_MATCH, Math.floor(Math.random() * players.length))),
+            help: this.button(x, next(), t("ui.menu.howToPlay"), () => this.goTo(this.startMenu, this.helpMenu)),
+            disclaimer: new TextLabel(this.paper, x, LAYOUT.DISCLAIMER_Y, t("ui.menu.disclaimer"), TEXT_SIZE.SMALL).asBody()
+        };
 
-                self.choosePlayerMenu.avatars[j].click(
-                    function () {
-                        self.selectedPlayer = j;
+        // One player: choose your leader, the opponent is random.
+        this.choosePlayerMenu = this.makeChooseScreen(players, t("ui.menu.choosePlayer"), t("ui.menu.startGame"),
+            (index) => { this.selectedPlayer = index; },
+            () => gm.initGame(GAME_MODE.ONE_PLAYER, this.selectedPlayer),
+            () => this.goTo(this.choosePlayerMenu, this.startMenu));
 
-                        for (var k in players) {
-                            self.choosePlayerMenu.avatars[k].mousemout();
-                        }
-                    }
-                )
-            })(i);
-        }
-        self.choosePlayerMenu.avatars[this.selectedPlayer].attr("opacity", 1);
-        this.helpText = [];
-        this.helpText["text"] = new TextLabel(this.gameManager.paper, 600, 250, "How to play: \n 1. Remember: bigger buttons always work better.\n	2. Touching button makes it smaller. \n 3. Doomsday devices may fire back automatically and turn victory into defeat  \n  4. When playing against friend on the same PC, you may use keyboard. SPACE for Player 1 and ENTER for Player 2. \n Tip: Mouse still works in two player mode, so, try to grab it first! \nFighting for mouse adds additional fun to the game.", 30);
-        this.helpText["back"] = this.buttonPrepare(function () { self.showMenu(self.startMenu); self.hideMenu(self.helpText); }, 600, 400, "Back", 40);
+        // Two players: each player chooses a leader.
+        this.choosePlayer1Menu = this.makeChooseScreen(players, t("ui.menu.choosePlayer1"), t("ui.menu.next"),
+            (index) => { this.selectedPlayer = index; },
+            () => this.goTo(this.choosePlayer1Menu, this.choosePlayer2Menu),
+            () => this.goTo(this.choosePlayer1Menu, this.startMenu));
 
-        this.label = new TextLabel(this.gameManager.paper, 600, 20, "Game of Red Buttons", 60);
+        this.choosePlayer2Menu = this.makeChooseScreen(players, t("ui.menu.choosePlayer2"), t("ui.menu.startGame"),
+            (index) => { this.selectedPlayer2 = index; },
+            () => gm.initGame(GAME_MODE.TWO_PLAYERS, this.selectedPlayer, this.selectedPlayer2),
+            () => this.goTo(this.choosePlayer2Menu, this.choosePlayer1Menu));
+
+        this.helpMenu = {
+            title: new TextLabel(this.paper, x, LAYOUT.CHOOSE_TITLE_Y, t("ui.menu.howToPlay"), TEXT_SIZE.HEADING),
+            text: new TextLabel(this.paper, x, LAYOUT.HELP_TEXT_Y, t("ui.help.text"), TEXT_SIZE.BODY).asBody(COLORS.INK),
+            back: this.button(x, LAYOUT.HELP_BACK_Y, t("ui.menu.back"), () => this.goTo(this.helpMenu, this.startMenu))
+        };
 
         this.hideMenu(this.choosePlayerMenu);
+        this.hideMenu(this.choosePlayer1Menu);
         this.hideMenu(this.choosePlayer2Menu);
-        this.hideMenu(this.helpText);
+        this.hideMenu(this.helpMenu);
     }
 
-    buttonPrepare(onclick, x, y, text, size) {
-        var button = new TextLabel(this.gameManager.paper, x, y, text, size);
-        button.label.hover(
-            function () { this.attr({ "fill": "#ee0000", "cursor": "pointer" }); },
-            function () { this.attr({ "fill": "#000000", "cursor": "default" }); },
-        );
+    goTo(from, to) {
+        this.hideMenu(from);
+        this.showMenu(to);
+    }
 
-        button.label.click(onclick);
+    // The red button above the title. It pulses, and it explodes when clicked.
+    makeHero(x, y, r) {
+        const shadow = this.paper.circle(x + 4, y + 6, r).attr({ "fill": COLORS.BUTTON_SHADOW, "fill-opacity": 0.18, "stroke": "none" });
+        const disc = this.paper.circle(x, y, r).attr({ "fill": COLORS.BUTTON_FILL, "stroke": COLORS.BUTTON_STROKE, "stroke-width": 3, "cursor": "pointer" });
+        const big = r * LAYOUT.HERO_PULSE;
+        const ms = LAYOUT.HERO_PULSE_MS;
 
-        return button;
+        const pulse = () => {
+            if (disc.removed) return;
+            shadow.animate({ "r": big }, ms, "<>");
+            disc.animate({ "r": big }, ms, "<>", () => {
+                if (disc.removed) return;
+                shadow.animate({ "r": r }, ms, "<>");
+                disc.animate({ "r": r }, ms, "<>", pulse);
+            });
+        };
+        pulse();
+        this.heroPulse = () => { shadow.stop(); disc.stop(); pulse(); };
+
+        disc.click(() => this.explodeHero(x, y, disc));
+        return [shadow, disc];
+    }
+
+    // A short press animation, then a mushroom cloud that fades away.
+    explodeHero(x, y, disc) {
+        if (this.heroBusy) return;
+        this.heroBusy = true;
+        const gm = this.gameManager;
+        const size = LAYOUT.HERO_BLAST_SIZE;
+
+        disc.stop().animate({ "r": LAYOUT.HERO_RADIUS * 0.8 }, gm.speed, "<>", () => {
+            disc.animate({ "r": LAYOUT.HERO_RADIUS }, gm.speed * 3, "elastic", () => this.heroPulse());
+        });
+
+        const blast = new NuclearBlast(gm, x - size / 2, y + LAYOUT.HERO_RADIUS - size, size, size);
+        blast.nuclearBlast();
+
+        setTimeout(() => {
+            if (blast.explosion.removed) { this.heroBusy = false; return; }
+            blast.explosion.animate({ "opacity": 0 }, gm.speed * 6, "linear", () => {
+                blast.nuclearReset();
+                this.heroBusy = false;
+            });
+        }, LAYOUT.HERO_BLAST_MS);
+    }
+
+    // One selection screen: title, avatars with texts, main action, back.
+    makeChooseScreen(players, title, actionText, onSelect, onAction, onBack) {
+        const x = LAYOUT.CENTER_X;
+        return {
+            title: new TextLabel(this.paper, x, LAYOUT.CHOOSE_TITLE_Y, title, TEXT_SIZE.HEADING),
+            avatars: this.makeAvatars(players, onSelect),
+            action: this.button(x, LAYOUT.CHOOSE_ACTION_Y, actionText, onAction),
+            back: this.button(x, LAYOUT.CHOOSE_BACK_Y, t("ui.menu.back"), onBack)
+        };
+    }
+
+    // Makes one clickable avatar per player, with name, description and stats below it.
+    // The selected avatar has a red ring and full opacity. Returns a flat list of all elements.
+    makeAvatars(players, onSelect) {
+        const items = [];
+        const rings = [];
+        const avatars = [];
+        const size = LAYOUT.AVATAR_SIZE;
+        const pitch = LAYOUT.CHOOSE_AVATAR_PITCH;
+        const y = LAYOUT.CHOOSE_AVATAR_Y;
+        const startX = LAYOUT.CENTER_X - size / 2 - (pitch / 2) * (players.length - 1);
+        let selected = 0;
+
+        const paint = () => {
+            avatars.forEach((a, k) => a.attr("opacity", k === selected ? 1 : 0.45));
+            rings.forEach((r, k) => r.attr("opacity", k === selected ? 1 : 0));
+        };
+
+        players.forEach((player, index) => {
+            const x = startX + index * pitch;
+            const centerX = x + size / 2;
+
+            const ring = this.paper.circle(centerX, y + size / 2, LAYOUT.CHOOSE_RING_RADIUS).attr({
+                "stroke": COLORS.SELECT_RING, "stroke-width": 4, "fill": "none", "opacity": 0
+            });
+            const avatar = this.paper.image(player.image, x, y, size, size).attr({ "opacity": 0.45, "cursor": "pointer" });
+            avatar.hover(() => avatar.attr("opacity", 1), paint);
+            avatar.click(() => { selected = index; onSelect(index); paint(); });
+
+            rings.push(ring);
+            avatars.push(avatar);
+            items.push(ring, avatar);
+            items.push(new TextLabel(this.paper, centerX, y + size + 30, player.name, TEXT_SIZE.LABEL));
+            items.push(new TextLabel(this.paper, centerX, y + size + 78, t("players." + player.id + ".description"), TEXT_SIZE.SMALL).asBody(COLORS.INK));
+            items.push(new TextLabel(this.paper, centerX, y + size + 142, this.statsText(player.stats), TEXT_SIZE.SMALL).asBody());
+        });
+
+        paint();
+        return items;
+    }
+
+    // Three short lines with the numbers that matter for the player.
+    statsText(stats) {
+        return t("ui.menu.stats", {
+            maxRadius: stats.maxRadius,
+            growth: stats.growth,
+            reliability: Math.round(stats.reliability * 100),
+            doomsday: Math.round(stats.doomsdayChance * 100)
+        });
+    }
+
+    button(x, y, text, onClick) {
+        return TextLabel.makeButton(this.paper, x, y, text, TEXT_SIZE.MENU, onClick);
     }
 
     showMenu(menu) {
-        for (var i in menu) {
-            if (menu[i].show)
-                menu[i].show();
-            else if (menu[i].length)
-                this.showMenu(menu[i]);
-        }
+        this.forEachItem(menu, (item) => item.show());
     }
 
     hideMenu(menu) {
-        for (var i in menu) {
-            if (menu[i].hide)
-                menu[i].hide();
-            else if (menu[i].length) {
-                this.hideMenu(menu[i]);
+        this.forEachItem(menu, (item) => item.hide());
+    }
+
+    // Calls fn on each TextLabel or Raphael element in a menu object or array.
+    forEachItem(menu, fn) {
+        for (const key in menu) {
+            const item = menu[key];
+            if (Array.isArray(item)) {
+                this.forEachItem(item, fn);
+            } else {
+                fn(item);
             }
         }
     }
