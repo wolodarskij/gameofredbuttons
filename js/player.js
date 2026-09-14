@@ -136,7 +136,7 @@ class Player {
     // A dead player can fire back one time.
     doomsdayWeapon() {
         if (Math.random() < this.stats.doomsdayChance) {
-            this.button.pressButton();
+            this.button.pressButton(true);
         } else {
             this.gameManager.logger.doomsday(this, false);
             this.gameManager.endGame();

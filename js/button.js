@@ -154,8 +154,9 @@ class Button {
     }
 
     // Ignores presses while the button is down or hidden.
-    pressButton() {
-        if (!this.active) return;
+    // The doomsday device sets force, because it must always make one press.
+    pressButton(force) {
+        if (!this.active && !force) return;
         this.active = false;
         const radius = this.radius;
         this.stopGrowing();

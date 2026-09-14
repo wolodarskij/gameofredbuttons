@@ -6,7 +6,11 @@ The joke aged like fine milk – nobody remembers the "my nuclear button is much
 
 ## Run locally
 
-The game loads its texts from `data/strings.json`. Browsers block this from a `file://` URL, so start a local HTTP server in the repository root:
+The game loads its texts from `data/strings.json`. Browsers block this from a `file://` URL, so the game needs a local web server.
+
+**Windows:** double-click `play.bat`. It starts a server and opens the game in your browser. Close the window to stop it.
+
+**Any system:** run this in the repository root:
 
 ```bash
 python -m http.server 8000

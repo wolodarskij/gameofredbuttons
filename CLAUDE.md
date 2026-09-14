@@ -15,7 +15,13 @@ The game is vanilla JavaScript with Raphael SVG. There is no build step and no p
 ## How to run
 
 The game loads JSON files with `fetch()`. Browsers do not permit `fetch()` from a `file://` URL.
-Start a local HTTP server in the repository root. Then open `http://localhost:8000`.
+A local HTTP server is necessary.
+
+On Windows, start `play.bat` in the repository root. It finds Python or Node.js,
+starts the server and opens the browser. Close the window to stop the server.
+
+To start the server manually, use one of these commands in the repository root.
+Then open `http://localhost:8000`.
 
 ```bash
 python -m http.server 8000
@@ -33,6 +39,7 @@ The file `.claude/launch.json` has the same server for the Claude preview tool.
 
 | File | Function |
 | --- | --- |
+| `play.bat` | Windows launcher. Starts a local server and opens the browser. |
 | `index.html` | Loads the scripts in the correct order. Keep the order. |
 | `data/strings.json` | All user-visible text. Keys are dot paths, for example `ui.menu.back`. |
 | `data/players.json` | Player configuration without text: `id`, `image`, `country`, `stats`. |
@@ -94,7 +101,9 @@ All numbers are in `js/constants.js`.
 `Logger` records these events: `start`, `press` (radius, fired), `doomsday` (fired), `end` (winner).
 `Logger.buildStory()` converts the events into sentences. The sentences come from `ui.story.*` in `strings.json`.
 Consecutive failed presses of one player become one sentence with a count.
-`Logger.storyText(maxLines)` limits the story to `LAYOUT.STORY_MAX_LINES` lines.
+`Logger.storyLines(maxLines)` cuts long entries at `LAYOUT.STORY_WRAP_CHARS` and indents the continuation.
+It drops the oldest entries until the log fits in `LAYOUT.STORY_MAX_LINES` lines.
+The log panel grows with the number of lines. The end screen comes after the blast animations start.
 When a player has entries in `players.<id>.malfunctionReasons`, the story uses a random one.
 When the list is empty, the story uses `ui.story.genericReason`.
 

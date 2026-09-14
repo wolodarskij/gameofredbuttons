@@ -105,27 +105,40 @@ class GameManager {
                 break;
             }
         }
+        if (winner) winner.playerShot();
+        this.logger.end(winner);
+
+        // The explosions start now. The end screen comes after them, and stays on top.
+        setTimeout(() => this.showEndScreen(winner), this.speed * 4);
+    }
+
+    showEndScreen(winner) {
+        this.hint.hide();
 
         // A panel keeps the result readable over the explosions.
         TextLabel.makePanel(this.paper, LAYOUT.TITLE_PANEL);
         this.label.label.toFront();
-        if (winner) {
-            this.label.setText(t("ui.game.wins", { name: winner.name }));
-            winner.playerShot();
-        } else {
-            this.label.setText(t("ui.game.draw"));
-        }
+        this.label.setText(winner ? t("ui.game.wins", { name: winner.name }) : t("ui.game.draw"));
 
-        this.logger.end(winner);
-        this.hint.hide();
         this.showStory();
         this.endMenu();
     }
 
+    // Shows the match log above the lower edge. The panel grows with the number of lines.
     showStory() {
-        const text = this.logger.storyText(LAYOUT.STORY_MAX_LINES);
-        TextLabel.makePanel(this.paper, LAYOUT.STORY_PANEL);
-        this.story = new TextLabel(this.paper, LAYOUT.STORY_X, LAYOUT.STORY_Y, text, TEXT_SIZE.LOG).asLog();
+        const lines = this.logger.storyLines(LAYOUT.STORY_MAX_LINES);
+        const pad = LAYOUT.STORY_PAD;
+        const height = lines.length * LAYOUT.STORY_LINE_HEIGHT;
+        const top = LAYOUT.STORY_BOTTOM - height;
+
+        TextLabel.makePanel(this.paper, {
+            x: LAYOUT.STORY_PANEL.x,
+            y: top - pad,
+            w: LAYOUT.STORY_PANEL.w,
+            h: height + 2 * pad,
+            r: LAYOUT.STORY_PANEL.r
+        });
+        this.story = new TextLabel(this.paper, LAYOUT.STORY_X, top + height / 2, lines.join("\n"), TEXT_SIZE.LOG).asLog();
     }
 
     endMenu() {

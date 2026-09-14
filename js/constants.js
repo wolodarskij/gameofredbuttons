@@ -90,13 +90,17 @@ const LAYOUT = {
     // In game
     GAME_TITLE_Y: 40,
     TITLE_PANEL: { x: 200, y: 8, w: 800, h: 64, r: 12 },
-    END_MENU_Y: [450, 505],
-    END_PANEL: { x: 440, y: 412, w: 320, h: 130, r: 14 },
+    END_MENU_Y: [400, 455],
+    END_PANEL: { x: 440, y: 362, w: 320, h: 130, r: 14 },
     STORY_X: 230,
-    STORY_Y: 630,
-    STORY_PANEL: { x: 200, y: 570, w: 800, h: 120, r: 10 },
-    STORY_MAX_LINES: 6,
+    STORY_BOTTOM: 682,
+    STORY_PANEL: { x: 200, w: 800, r: 10 },
+    STORY_PAD: 14,
+    STORY_LINE_HEIGHT: 18,
+    STORY_MAX_LINES: 7,
     STORY_TAG_WIDTH: 9,
+    STORY_WRAP_CHARS: 84,
+    STORY_INDENT: 20,
     PANEL_OPACITY: 0.88
 };
 

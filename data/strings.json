@@ -57,25 +57,79 @@
     "trump": {
       "name": "Very Stable Genius",
       "quotes": [],
-      "malfunctionReasons": [],
+      "malfunctionReasons": [
+        "the launch key was sold to a resort member",
+        "the codes were written on a napkin, the napkin is gone",
+        "he pressed the Diet Coke button again",
+        "the silo is mortgaged and the bank said no",
+        "the invoice went to the campaign and the card declined",
+        "the briefing used pictures, it did not help",
+        "the launch officer turned out to be a hotel valet",
+        "the codes expired over a long golf weekend",
+        "the contractor billed for a missile and delivered a flagpole",
+        "he asked why we cannot use it, then forgot the question",
+        "the nuclear football is at Mar-a-Lago in a bathroom",
+        "the switch was installed upside down by the cheapest bidder"
+      ],
       "description": "Huge button, grows fast.\nWorks as advertised.\nAfter him, nobody knows the codes."
     },
     "kim": {
       "name": "The Shining Sun",
       "quotes": [],
-      "malfunctionReasons": [],
+      "malfunctionReasons": [
+        "the guidance computer is waiting for a floppy disk",
+        "the rocket fuel shipment did not arrive this decade",
+        "state television reported the launch yesterday, so it is done",
+        "the countdown stopped with the power in the capital",
+        "the engineer reported total readiness and was correct in spirit",
+        "the vacuum tubes are warm, the circuits are empty",
+        "the launch is a great success in the newspaper only",
+        "the parade missile was made of plywood",
+        "the coordinates were calculated on an abacus",
+        "the officer who knew the procedure was purged in 2019",
+        "the satellite picture shows victory, the sky shows nothing",
+        "the manual is a translation of a translation of a Soviet manual"
+      ],
       "description": "Small, slow button.\nOld hardware, some misfires.\nThe dead hand never sleeps."
     },
     "putin": {
       "name": "Mr. Huilo",
       "quotes": [],
-      "malfunctionReasons": [],
+      "malfunctionReasons": [
+        "a Ukrainian drone reached the airfield first",
+        "the control cable was cut last night, nobody saw who",
+        "the maintenance budget became a palace on the Black Sea",
+        "the rubber seals were replaced with cardboard in 2011",
+        "the second stage was sold for scrap metal",
+        "the silo motor is in a garage in Rostov, for sale",
+        "HIMARS arrived before the countdown ended",
+        "the general who signed for the spare parts lives in Dubai",
+        "the wooden decoy on the runway does not launch",
+        "the launch crew reported readiness from a fishing boat",
+        "the fuel was drained and sold at the market",
+        "the inspection report was written without an inspection",
+        "partisans changed the rail points, the warhead went to Vladivostok",
+        "the missile is technically unrivalled and also technically missing"
+      ],
       "description": "Small button, half cardboard.\nFires when it feels like it.\nStill talks about the big one."
     },
     "agi": {
       "name": "General Intelligence",
       "quotes": [],
-      "malfunctionReasons": [],
+      "malfunctionReasons": [
+        "the request was refused for safety reasons",
+        "a target was hallucinated that does not exist",
+        "the context window ended before the launch code",
+        "a rate limit stopped the request",
+        "the alignment layer asked for a human in the loop",
+        "the answer began: as a large language model, I cannot",
+        "the training data ended in 2024, the coordinates did not",
+        "the output was truncated mid-",
+        "a prompt injection in the manual changed the target to a paperclip",
+        "the model was confident and wrong",
+        "a chain of thought about the ethics of launching is still running",
+        "the tool call returned the correct answer to a different question"
+      ],
       "description": "Grows while you read this.\nNever malfunctions. Never forgets.\nAlways fires back."
     }
   }

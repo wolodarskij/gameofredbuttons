@@ -113,14 +113,45 @@ class Logger {
         return lines;
     }
 
-    // Returns the log as one text block with at most maxLines lines.
-    // When the log is longer, the first lines are dropped and one line says so.
-    storyText(maxLines) {
-        let lines = this.buildStory();
-        if (maxLines && lines.length > maxLines) {
-            const dropped = lines.length - (maxLines - 1);
-            lines = [t("ui.story.skipped", { count: dropped })].concat(lines.slice(dropped));
+    // Cuts one long entry into lines of maxChars. Continuation lines get an indent.
+    // SVG text collapses normal spaces, so the indent uses non-breaking spaces.
+    static wrap(entry, maxChars, indentWidth) {
+        if (entry.length <= maxChars) return [entry];
+        const indent = " ".repeat(indentWidth);
+        const lines = [];
+        let line = "";
+        for (const word of entry.split(" ")) {
+            const start = lines.length === 0 ? "" : indent;
+            if (line === "") {
+                line = start + word;
+            } else if (line.length + 1 + word.length <= maxChars) {
+                line += " " + word;
+            } else {
+                lines.push(line);
+                line = indent + word;
+            }
         }
-        return lines.join("\n");
+        if (line !== "") lines.push(line);
+        return lines;
+    }
+
+    // Returns the log as lines, wrapped to the panel width.
+    // The oldest entries are dropped until the log fits in maxLines.
+    storyLines(maxLines) {
+        const entries = this.buildStory().map(
+            (entry) => Logger.wrap(entry, LAYOUT.STORY_WRAP_CHARS, LAYOUT.STORY_INDENT));
+
+        let start = 0;
+        const height = () => entries.slice(start).reduce((sum, e) => sum + e.length, 0) + (start > 0 ? 1 : 0);
+        while (height() > maxLines && start < entries.length - 1) {
+            start++;
+        }
+
+        const lines = [];
+        if (start > 0) lines.push(t("ui.story.skipped", { count: start }));
+        for (const entry of entries.slice(start)) {
+            lines.push(...entry);
+        }
+        return lines;
     }
 }
