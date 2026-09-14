@@ -104,9 +104,6 @@ class Button {
     increaseButton() {
         this.setRadius(Math.min(this.radius + this.growth, this.maxRadius));
         if (this.player) {
-            if (this.radius > LAYOUT.AVATAR_GROW_RADIUS) {
-                this.player.resizeAvatar(this.radius);
-            }
             this.player.onRadiusChange(this.radius);
         }
     }

@@ -15,21 +15,18 @@ class Player {
         this.button.configure(this.stats);
         this.state = PLAYER_STATE.ALIVE;
 
-        this.avatar = gameManager.paper.image(config.image, button.x - half, button.y - half, LAYOUT.AVATAR_SIZE, LAYOUT.AVATAR_SIZE);
-        this.label = new TextLabel(gameManager.paper, button.x, this.labelY(0), this.name, TEXT_SIZE.LABEL);
-        this.chance = new TextLabel(gameManager.paper, button.x, this.labelY(0) + 26, "", TEXT_SIZE.SMALL).asBody();
-        // The face sits on the button. Mouse events go through it to the hit area.
+        // The leader is above. The button is below, clear of the face and the labels.
+        this.avatar = gameManager.paper.image(config.image, button.x - half, LAYOUT.PLAYER_AVATAR_Y, LAYOUT.AVATAR_SIZE, LAYOUT.AVATAR_SIZE);
+        this.label = new TextLabel(gameManager.paper, button.x, LAYOUT.PLAYER_NAME_Y, this.name, TEXT_SIZE.LABEL);
+        this.chance = new TextLabel(gameManager.paper, button.x, LAYOUT.PLAYER_CHANCE_Y, "", TEXT_SIZE.SMALL).asBody();
+
+        // Only the button takes the mouse. The face and the labels let the clicks through.
         this.avatar.node.style.pointerEvents = "none";
-        this.button.hit.toFront();
-        this.chance.label.toBack();
-        this.label.label.toBack();
+        this.label.label.node.style.pointerEvents = "none";
+        this.chance.label.node.style.pointerEvents = "none";
+
         this.onRadiusChange(this.button.radius);
         this.button.startGrowing();
-    }
-
-    // Y position of the name label for a given extra radius.
-    labelY(r) {
-        return this.button.y + LAYOUT.AVATAR_SIZE / 2 + 15 + (r > 0 ? 0.5 * r - LAYOUT.AVATAR_SIZE / 4 : 0);
     }
 
     // Chance in percent that a press fires at the given radius.
@@ -80,7 +77,6 @@ class Player {
             Button.shake([this.avatar]);
             this.label.setText(t("ui.game.buttonTooSmall"));
             setTimeout(() => this.label.setText(this.name), speed * 20);
-            this.resetAvatar();
             setTimeout(() => this.reactivatePlayer(), speed * 5);
         } else {
             // The doomsday device did not fire. The game ends.
@@ -94,20 +90,6 @@ class Player {
         }
     }
 
-    resetAvatar() {
-        const half = LAYOUT.AVATAR_SIZE / 2;
-        const speed = this.gameManager.speed;
-        this.avatar.animate({ "x": this.button.x - half, "y": this.button.y - half, "width": LAYOUT.AVATAR_SIZE, "height": LAYOUT.AVATAR_SIZE }, speed * 5, "bounce");
-        this.label.label.animate({ "y": this.labelY(0) }, speed * 5, "bounce");
-        this.chance.label.animate({ "y": this.labelY(0) + 26 }, speed * 5, "bounce");
-    }
-
-    resizeAvatar(r) {
-        const half = LAYOUT.AVATAR_SIZE / 2;
-        this.avatar.attr({ "x": this.button.x - half / 2 - r * 0.5, "y": this.button.y - half / 2 - r * 0.5, "width": r + half, "height": r + half });
-        this.label.label.attr("y", this.labelY(r));
-        this.chance.label.attr("y", this.labelY(r) + 26);
-    }
 
     killPlayer() {
         if (this.state === PLAYER_STATE.DEAD) {

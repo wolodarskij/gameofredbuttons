@@ -90,8 +90,10 @@ All numbers are in `js/constants.js`.
   - `doomsdayChance`: chance of one automatic press after death.
   - `aiAggression`, `aiDefence`: thresholds for the computer player.
 - The player selection screen shows `players.<id>.description` and the stats line `ui.menu.stats`.
-- In a match, the label under each button shows the current fire chance (`ui.game.fireChance`).
-- A control hint for the mode (`ui.game.hint.<mode>`) sits at the bottom of the stage during play.
+- In a match, each side shows the leader at the top (`LAYOUT.PLAYER_AVATAR_Y`), then the name, then the
+  current fire chance (`ui.game.fireChance`). The button is below them (`LAYOUT.BUTTON_Y`), clear of the face.
+  The face does not move or change size while the button grows.
+- A control hint for the mode (`ui.game.hint.<mode>`) sits between the two leaders during play.
 - Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode.
 - Modes: `GAME_MODE.ONE_PLAYER` (1), `GAME_MODE.TWO_PLAYERS` (2), `GAME_MODE.AI_MATCH` (3).
 - Player states: `PLAYER_STATE.DEAD` (0), `ALIVE` (1), `WINNER` (2).

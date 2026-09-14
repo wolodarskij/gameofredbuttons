@@ -27,9 +27,9 @@
       "draw": "Mutually assured destruction",
       "fireChance": "Fire chance {percent}%",
       "hint": {
-        "onePlayer": "Click your button or press SPACE. Wait for a bigger button, or gamble.",
-        "twoPlayers": "Player 1: SPACE or the mouse.   Player 2: ENTER or the mouse.",
-        "aiMatch": "Sit back and watch the end of the world."
+        "onePlayer": "Click your button or press SPACE.\nA bigger button fires more often.",
+        "twoPlayers": "Player 1: SPACE or the mouse.\nPlayer 2: ENTER or the mouse.",
+        "aiMatch": "Two machines decide.\nSit back and watch."
       }
     },
     "story": {
