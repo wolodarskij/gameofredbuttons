@@ -41,7 +41,8 @@ const TEXT_SIZE = {
     LABEL: 26,
     BODY: 20,
     SMALL: 16,
-    LOG: 15
+    LOG: 15,
+    TINY: 13
 };
 
 const LAYOUT = {
@@ -83,6 +84,8 @@ const LAYOUT = {
     CHOOSE_TITLE_Y: 110,
     CHOOSE_AVATAR_Y: 190,
     CHOOSE_AVATAR_PITCH: 290,
+    CHOOSE_MARGIN: 80,
+    CHOOSE_WIDE_COUNT: 4,
     CHOOSE_RING_RADIUS: 64,
     CHOOSE_ACTION_Y: 560,
     CHOOSE_BACK_Y: 615,
@@ -129,5 +132,6 @@ const DEFAULT_STATS = {
 const DATA = {
     STRINGS: "data/strings.json",
     PLAYERS: "data/players.json",
+    RANDOM_IMAGE: "svg/random.svg",
     NUCLEAR_IMAGE: "svg/nuclear-explosions.svg"
 };

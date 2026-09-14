@@ -15,7 +15,10 @@
       "stats": "Max size {maxRadius}  |  Growth {growth}/tick\nReliability {reliability}%  |  Dead hand {doomsday}%",
       "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
       "next": "Next",
-      "choosePlayer2": "Choose Player 2"
+      "choosePlayer2": "Choose Player 2",
+      "chooseOpponent": "Choose Opponent",
+      "randomName": "Random",
+      "randomDescription": "The opponent is drawn\nwhen the match starts.\nYou find out together."
     },
     "help": {
       "text": "Your red button grows while you wait. A bigger button fires more often.\nPress too early and it malfunctions. Then it shrinks and you start over.\n \nA leader who gets hit may fire back one last time. That is the dead hand.\nIt turns your victory into mutually assured destruction.\n \nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nIn two player mode both of you may use the mouse. Fight for it."

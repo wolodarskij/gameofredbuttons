@@ -56,13 +56,14 @@ The file `.claude/launch.json` has the same server for the Claude preview tool.
 | `js/gamemanager.js` | `GameManager` builds a match, reacts to blasts and ends the match. |
 | `js/redbutton.js` | Entry point. Loads the JSON files, makes a paper that fills the window, then makes the `GameManager`. |
 | `3dpart/raphael.min.js` | Raphael SVG library. Do not change. |
-| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. |
+| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. `svg/random.svg` is the icon for the Random opponent. |
 
 ## Game flow
 
 1. `redbutton.js` loads `strings.json` and `players.json`. It joins them into a player list.
 2. `Menu` shows the modes: One Player, Two Players, AI Match, How to play. The red button above the title pulses and explodes when clicked.
-   One Player: the user picks a leader, the opponent is random. Two Players: each player picks a leader.
+   One Player: the user picks a leader, then the opponent. The opponent list has a Random choice, which is the default.
+   Two Players: each player picks a leader.
 3. `GameManager.initGame(mode, playerIndex, player2Index)` makes two buttons, two blast areas and two players.
    When `player2Index` is not given, the opponent is random.
 4. Each `Button` grows `growth` pixels per tick. A tick is `RULES.TICK_MS` milliseconds.
@@ -90,6 +91,10 @@ All numbers are in `js/constants.js`.
   - `doomsdayChance`: chance of one automatic press after death.
   - `aiAggression`, `aiDefence`: thresholds for the computer player.
 - The player selection screen shows `players.<id>.description` and the stats line `ui.menu.stats`.
+- A selection screen gets its columns from `Menu.rosterChoices()`. `Menu.randomChoice()` adds the Random column,
+  which has the value null. `GameManager.initGame()` makes the choice when the opponent is null.
+  More than `LAYOUT.CHOOSE_WIDE_COUNT` columns give a smaller column width and the `TEXT_SIZE.TINY` font.
+- Replay repeats the request, not the result (`GameManager.lastRequest`). A replay of a random match draws again.
 - In a match, each side shows the leader at the top (`LAYOUT.PLAYER_AVATAR_Y`), then the name, then the
   current fire chance (`ui.game.fireChance`). The button is below them (`LAYOUT.BUTTON_Y`), clear of the face.
   The face does not move or change size while the button grows.

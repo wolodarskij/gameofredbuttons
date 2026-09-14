@@ -13,6 +13,8 @@ class Menu {
         gm.game = false;
         this.selectedPlayer = 0;
         this.selectedPlayer2 = 0;
+        // null means a random opponent. GameManager.initGame makes the choice.
+        this.selectedOpponent = null;
 
         // Main menu: hero button, title, entries, disclaimer.
         let y = LAYOUT.MENU_FIRST_Y;
@@ -27,20 +29,29 @@ class Menu {
             disclaimer: new TextLabel(this.paper, x, LAYOUT.DISCLAIMER_Y, t("ui.menu.disclaimer"), TEXT_SIZE.SMALL).asBody()
         };
 
-        // One player: choose your leader, the opponent is random.
-        this.choosePlayerMenu = this.makeChooseScreen(players, t("ui.menu.choosePlayer"), t("ui.menu.startGame"),
-            (index) => { this.selectedPlayer = index; },
-            () => gm.initGame(GAME_MODE.ONE_PLAYER, this.selectedPlayer),
+        const roster = this.rosterChoices(players);
+        // The opponent list has one more choice: a random leader. It is the default.
+        const opponents = roster.concat([this.randomChoice()]);
+
+        // One player: choose your leader, then the opponent.
+        this.choosePlayerMenu = this.makeChooseScreen(roster, t("ui.menu.choosePlayer"), t("ui.menu.next"), 0,
+            (value) => { this.selectedPlayer = value; },
+            () => this.goTo(this.choosePlayerMenu, this.chooseOpponentMenu),
             () => this.goTo(this.choosePlayerMenu, this.startMenu));
 
+        this.chooseOpponentMenu = this.makeChooseScreen(opponents, t("ui.menu.chooseOpponent"), t("ui.menu.startGame"), roster.length,
+            (value) => { this.selectedOpponent = value; },
+            () => gm.initGame(GAME_MODE.ONE_PLAYER, this.selectedPlayer, this.selectedOpponent),
+            () => this.goTo(this.chooseOpponentMenu, this.choosePlayerMenu));
+
         // Two players: each player chooses a leader.
-        this.choosePlayer1Menu = this.makeChooseScreen(players, t("ui.menu.choosePlayer1"), t("ui.menu.next"),
-            (index) => { this.selectedPlayer = index; },
+        this.choosePlayer1Menu = this.makeChooseScreen(roster, t("ui.menu.choosePlayer1"), t("ui.menu.next"), 0,
+            (value) => { this.selectedPlayer = value; },
             () => this.goTo(this.choosePlayer1Menu, this.choosePlayer2Menu),
             () => this.goTo(this.choosePlayer1Menu, this.startMenu));
 
-        this.choosePlayer2Menu = this.makeChooseScreen(players, t("ui.menu.choosePlayer2"), t("ui.menu.startGame"),
-            (index) => { this.selectedPlayer2 = index; },
+        this.choosePlayer2Menu = this.makeChooseScreen(roster, t("ui.menu.choosePlayer2"), t("ui.menu.startGame"), 0,
+            (value) => { this.selectedPlayer2 = value; },
             () => gm.initGame(GAME_MODE.TWO_PLAYERS, this.selectedPlayer, this.selectedPlayer2),
             () => this.goTo(this.choosePlayer2Menu, this.choosePlayer1Menu));
 
@@ -51,6 +62,7 @@ class Menu {
         };
 
         this.hideMenu(this.choosePlayerMenu);
+        this.hideMenu(this.chooseOpponentMenu);
         this.hideMenu(this.choosePlayer1Menu);
         this.hideMenu(this.choosePlayer2Menu);
         this.hideMenu(this.helpMenu);
@@ -107,51 +119,76 @@ class Menu {
         }, LAYOUT.HERO_BLAST_MS);
     }
 
-    // One selection screen: title, avatars with texts, main action, back.
-    makeChooseScreen(players, title, actionText, onSelect, onAction, onBack) {
+    // Makes one choice for each leader. The value is the index in the player list.
+    rosterChoices(players) {
+        return players.map((player, index) => ({
+            image: player.image,
+            name: player.name,
+            description: t("players." + player.id + ".description"),
+            stats: this.statsText(player.stats),
+            value: index
+        }));
+    }
+
+    // The choice for a random opponent. The value null tells GameManager to choose.
+    randomChoice() {
+        return {
+            image: DATA.RANDOM_IMAGE,
+            name: t("ui.menu.randomName"),
+            description: t("ui.menu.randomDescription"),
+            stats: "",
+            value: null
+        };
+    }
+
+    // One selection screen: title, choices with texts, main action, back.
+    makeChooseScreen(choices, title, actionText, defaultIndex, onSelect, onAction, onBack) {
         const x = LAYOUT.CENTER_X;
         return {
             title: new TextLabel(this.paper, x, LAYOUT.CHOOSE_TITLE_Y, title, TEXT_SIZE.HEADING),
-            avatars: this.makeAvatars(players, onSelect),
+            avatars: this.makeAvatars(choices, defaultIndex, onSelect),
             action: this.button(x, LAYOUT.CHOOSE_ACTION_Y, actionText, onAction),
             back: this.button(x, LAYOUT.CHOOSE_BACK_Y, t("ui.menu.back"), onBack)
         };
     }
 
-    // Makes one clickable avatar per player, with name, description and stats below it.
+    // Makes one clickable avatar per choice, with name, description and stats below it.
     // The selected avatar has a red ring and full opacity. Returns a flat list of all elements.
-    makeAvatars(players, onSelect) {
+    // More choices give a smaller column width, so the texts get a smaller font.
+    makeAvatars(choices, defaultIndex, onSelect) {
         const items = [];
         const rings = [];
         const avatars = [];
         const size = LAYOUT.AVATAR_SIZE;
-        const pitch = LAYOUT.CHOOSE_AVATAR_PITCH;
+        const count = choices.length;
+        const pitch = Math.min(LAYOUT.CHOOSE_AVATAR_PITCH, (LAYOUT.STAGE_WIDTH - LAYOUT.CHOOSE_MARGIN) / count);
+        const textSize = count > LAYOUT.CHOOSE_WIDE_COUNT ? TEXT_SIZE.TINY : TEXT_SIZE.SMALL;
         const y = LAYOUT.CHOOSE_AVATAR_Y;
-        const startX = LAYOUT.CENTER_X - size / 2 - (pitch / 2) * (players.length - 1);
-        let selected = 0;
+        const startX = LAYOUT.CENTER_X - size / 2 - (pitch / 2) * (count - 1);
+        let selected = defaultIndex;
 
         const paint = () => {
             avatars.forEach((a, k) => a.attr("opacity", k === selected ? 1 : 0.45));
             rings.forEach((r, k) => r.attr("opacity", k === selected ? 1 : 0));
         };
 
-        players.forEach((player, index) => {
+        choices.forEach((choice, index) => {
             const x = startX + index * pitch;
             const centerX = x + size / 2;
 
             const ring = this.paper.circle(centerX, y + size / 2, LAYOUT.CHOOSE_RING_RADIUS).attr({
                 "stroke": COLORS.SELECT_RING, "stroke-width": 4, "fill": "none", "opacity": 0
             });
-            const avatar = this.paper.image(player.image, x, y, size, size).attr({ "opacity": 0.45, "cursor": "pointer" });
+            const avatar = this.paper.image(choice.image, x, y, size, size).attr({ "opacity": 0.45, "cursor": "pointer" });
             avatar.hover(() => avatar.attr("opacity", 1), paint);
-            avatar.click(() => { selected = index; onSelect(index); paint(); });
+            avatar.click(() => { selected = index; onSelect(choice.value); paint(); });
 
             rings.push(ring);
             avatars.push(avatar);
             items.push(ring, avatar);
-            items.push(new TextLabel(this.paper, centerX, y + size + 30, player.name, TEXT_SIZE.LABEL));
-            items.push(new TextLabel(this.paper, centerX, y + size + 78, t("players." + player.id + ".description"), TEXT_SIZE.SMALL).asBody(COLORS.INK));
-            items.push(new TextLabel(this.paper, centerX, y + size + 142, this.statsText(player.stats), TEXT_SIZE.SMALL).asBody());
+            items.push(new TextLabel(this.paper, centerX, y + size + 30, choice.name, TEXT_SIZE.LABEL));
+            items.push(new TextLabel(this.paper, centerX, y + size + 78, choice.description, textSize).asBody(COLORS.INK));
+            items.push(new TextLabel(this.paper, centerX, y + size + 142, choice.stats, textSize).asBody());
         });
 
         paint();

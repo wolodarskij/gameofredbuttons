@@ -38,10 +38,11 @@ class GameManager {
     initGame(mode, playerIndex, player2Index) {
         this.clearScreen();
 
+        // Keep the request, not the result. A replay of a random match draws again.
+        this.lastRequest = [mode, playerIndex, player2Index];
         if (player2Index === null || player2Index === undefined) {
             player2Index = this.randomOpponent(playerIndex);
         }
-        this.lastPlayers = [playerIndex, player2Index];
 
         this.nuclear = [
             new NuclearBlast(this, LAYOUT.BLAST_X[0], LAYOUT.BLAST_Y, LAYOUT.BLAST_SIZE, LAYOUT.BLAST_SIZE),
@@ -144,7 +145,7 @@ class GameManager {
     endMenu() {
         TextLabel.makePanel(this.paper, LAYOUT.END_PANEL);
         this.replay = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[0], t("ui.menu.replay"), TEXT_SIZE.MENU,
-            () => this.initGame(this.mode, this.lastPlayers[0], this.lastPlayers[1]));
+            () => this.initGame(this.lastRequest[0], this.lastRequest[1], this.lastRequest[2]));
 
         this.menuB = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[1], t("ui.menu.mainMenu"), TEXT_SIZE.MENU,
             () => {
