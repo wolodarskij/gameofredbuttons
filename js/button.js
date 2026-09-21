@@ -13,6 +13,7 @@ class Button {
         this.radius = this.minRadius;
         this.pressed = false;
         this.interval = null;
+        this.pending = null;
         this.player = null;
         this.active = true;
 
@@ -162,11 +163,22 @@ class Button {
         this.hit.attr("r", this.hitRadius(this.minRadius));
         this.radius = this.minRadius;
         // A short delay so the press is visible before the result shows.
-        setTimeout(() => {
+        this.pending = setTimeout(() => {
+            this.pending = null;
             this.player.goingNuclear(radius);
             this.cancelSelect();
             this.rebound();
         }, this.gameManager.speed * 0.6);
+    }
+
+    // Stops a press that did not give its result yet.
+    // A player who dies first must not get the result of that press.
+    cancelPress() {
+        if (this.pending) {
+            clearTimeout(this.pending);
+            this.pending = null;
+            this.rebound();
+        }
     }
 
     stopGrowing() {

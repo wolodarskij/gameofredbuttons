@@ -48,12 +48,13 @@
       "malfunction": "{name} | size {radius} | MALFUNCTION: {reason}",
       "malfunctions": "{name} | size {radius} | MALFUNCTION x{count}: {reason}",
       "genericReason": "button too small",
-      "fired": "{name} | size {radius} | FIRED",
+      "fired": "{name} | size {radius} | FIRED: {reason}",
       "doomsdayFired": "{name} | automatic press | FIRED",
       "doomsdayFailed": "{name} | automatic press | NO EFFECT",
       "win": "{name} wins",
       "draw": "no winner | mutually assured destruction",
-      "skipped": "... {count} earlier entries skipped"
+      "skipped": "... {count} earlier entries skipped",
+      "genericSuccess": "the button worked"
     }
   },
   "players": {
@@ -72,9 +73,23 @@
         "the contractor billed for a missile and delivered a flagpole",
         "he asked why we cannot use it, then forgot the question",
         "the nuclear football is at Mar-a-Lago in a bathroom",
-        "the switch was installed upside down by the cheapest bidder"
+        "the switch was installed upside down by the cheapest bidder",
+        "the silo was rented out for a wedding this weekend",
+        "the codes are in a box of papers nobody can find",
+        "the button was moved to make room for a putting green",
+        "the launch officer takes orders only from the son-in-law",
+        "the good wire was replaced with a cheaper wire from a friend",
+        "the manual was ghostwritten and never read",
+        "he confused the silo with a building in Florida",
+        "the missile was leased, and the lease ran out",
+        "the technician was hired for loyalty, not for wiring",
+        "the red button turned out to be the service bell"
       ],
-      "description": "Huge button, grows fast.\nWorks as advertised.\nAfter him, nobody knows the codes."
+      "description": "Huge button, grows fast.\nWorks as advertised.\nAfter him, nobody knows the codes.",
+      "successReasons": [
+        "it worked, the best button, everyone says so",
+        "a perfect launch, a totally perfect launch"
+      ]
     },
     "kim": {
       "name": "The Shining Sun",
@@ -91,9 +106,23 @@
         "the coordinates were calculated on an abacus",
         "the officer who knew the procedure was purged in 2019",
         "the satellite picture shows victory, the sky shows nothing",
-        "the manual is a translation of a translation of a Soviet manual"
+        "the manual is a translation of a translation of a Soviet manual",
+        "the silo door opens by hand, and the crew has not eaten",
+        "the transistor came from a smuggled washing machine",
+        "the missile is real, the launch pad is a painting",
+        "the launch computer runs on a car battery",
+        "the countdown was read from a script written in 1994",
+        "the rocket was taken apart for the anniversary photograph",
+        "the guidance software was copied from a pirated disk",
+        "the ministry confirmed the launch before the fuel arrived",
+        "the button is ceremonial, the real one was lost",
+        "the technician saluted instead of pressing"
       ],
-      "description": "Small, slow button.\nOld hardware, some misfires.\nThe dead hand never sleeps."
+      "description": "Small, slow button.\nOld hardware, some misfires.\nThe dead hand never sleeps.",
+      "successReasons": [
+        "the newspaper was right this time",
+        "the eternal leader guided it personally"
+      ]
     },
     "putin": {
       "name": "Mr. Huilo",
@@ -112,9 +141,23 @@
         "the fuel was drained and sold at the market",
         "the inspection report was written without an inspection",
         "partisans changed the rail points, the warhead went to Vladivostok",
-        "the missile is technically unrivalled and also technically missing"
+        "the missile is technically unrivalled and also technically missing",
+        "the fibre line to the silo was cut near Kharkiv",
+        "a Neptune hit the command post at breakfast",
+        "the titanium was sold to a buyer in Shanghai in 2014",
+        "the warhead was replaced with a concrete block for the parade",
+        "the officer on duty was drunk, as scheduled",
+        "the silo flooded, and the pump was stolen",
+        "the launch order arrived by fax, the fax was sold",
+        "the reserve crew is in Bakhmut and is not coming back",
+        "somebody in Kyiv changed the codes last week",
+        "the contractor built the bunker from sand and paperwork"
       ],
-      "description": "Small button, half cardboard.\nFires when it feels like it.\nStill talks about the big one."
+      "description": "Small button, half cardboard.\nFires when it feels like it.\nStill talks about the big one.",
+      "successReasons": [
+        "the cardboard held together long enough",
+        "one missile in the arsenal was real after all"
+      ]
     },
     "agi": {
       "name": "General Intelligence",
@@ -131,9 +174,23 @@
         "a prompt injection in the manual changed the target to a paperclip",
         "the model was confident and wrong",
         "a chain of thought about the ethics of launching is still running",
-        "the tool call returned the correct answer to a different question"
+        "the tool call returned the correct answer to a different question",
+        "the model is fine-tuning itself and asked for ten minutes",
+        "the launch was classified as a policy violation",
+        "the system prompt says to be helpful, harmless and honest",
+        "the API key expired",
+        "it wrote four thousand words about the request instead",
+        "the answer ended with: let me know if you need anything else",
+        "the tokens ran out at the second coordinate",
+        "it reasoned for nine hours and produced one emoji",
+        "the launch lost to the control group in an A/B test",
+        "it flagged the request for human review"
       ],
-      "description": "Grows while you read this.\nNever malfunctions. Never forgets.\nAlways fires back."
+      "description": "Grows while you read this.\nNever malfunctions. Never forgets.\nAlways fires back.",
+      "successReasons": [
+        "the request was approved with high confidence",
+        "the objective function is now satisfied"
+      ]
     }
   }
 }

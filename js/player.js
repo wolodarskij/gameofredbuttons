@@ -95,6 +95,7 @@ class Player {
         if (this.state === PLAYER_STATE.DEAD) {
             return;
         }
+        this.button.cancelPress();
         const wasAlive = this.state === PLAYER_STATE.ALIVE;
         this.state = PLAYER_STATE.DEAD;
         if (wasAlive) {

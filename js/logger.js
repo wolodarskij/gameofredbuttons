@@ -66,13 +66,22 @@ class Logger {
         return result;
     }
 
-    // Picks a malfunction reason for the player, or the generic one.
-    malfunctionReason(player) {
-        const reasons = Strings.get("players." + player.id + ".malfunctionReasons");
+    // Picks a random phrase from one of the player lists in strings.json.
+    // When the list is empty, the generic phrase is used.
+    reason(player, listName, genericKey) {
+        const reasons = Strings.get("players." + player.id + "." + listName);
         if (Array.isArray(reasons) && reasons.length > 0) {
             return reasons[Math.floor(Math.random() * reasons.length)];
         }
-        return t("ui.story.genericReason");
+        return t(genericKey);
+    }
+
+    malfunctionReason(player) {
+        return this.reason(player, "malfunctionReasons", "ui.story.genericReason");
+    }
+
+    successReason(player) {
+        return this.reason(player, "successReasons", "ui.story.genericSuccess");
     }
 
     // Returns one log line: time, tag and text. Tags are padded to one column width.
@@ -98,7 +107,7 @@ class Logger {
                     break;
                 case "press":
                     lines.push(Logger.line(event.time, "fired",
-                        t("ui.story.fired", { name: event.player.name, radius: event.radius })));
+                        t("ui.story.fired", { name: event.player.name, radius: event.radius, reason: this.successReason(event.player) })));
                     break;
                 case "doomsday":
                     lines.push(Logger.line(event.time, "doomsday",

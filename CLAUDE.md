@@ -111,8 +111,10 @@ Consecutive failed presses of one player become one sentence with a count.
 `Logger.storyLines(maxLines)` cuts long entries at `LAYOUT.STORY_WRAP_CHARS` and indents the continuation.
 It drops the oldest entries until the log fits in `LAYOUT.STORY_MAX_LINES` lines.
 The log panel grows with the number of lines. The end screen comes after the blast animations start.
-When a player has entries in `players.<id>.malfunctionReasons`, the story uses a random one.
-When the list is empty, the story uses `ui.story.genericReason`.
+A failed press takes a random phrase from `players.<id>.malfunctionReasons`. A press that fires takes one from
+`players.<id>.successReasons`. When a list is empty, the story uses `ui.story.genericReason` or `ui.story.genericSuccess`.
+The failure lists are long, because they carry the joke. Two success lines for each leader are sufficient.
+`Player.killPlayer()` calls `Button.cancelPress()` first, so a press that has no result yet does not become a dead hand press.
 
 ## Rules for code changes
 
@@ -135,6 +137,7 @@ When the list is empty, the story uses `ui.story.genericReason`.
 
 1. Quotes of the politicians. Put them in `players.<id>.quotes` in `strings.json`.
    Show a random quote when the player presses the button.
-2. Country-specific malfunction reasons. Put them in `players.<id>.malfunctionReasons` in `strings.json`.
-   The story already uses them.
+2. Balance. The computer logic in `nuclearAI.js` is opposite to the idea of the game: a bigger own button makes
+   the machine press less. Also, a failed press costs only 0.5 s, thus continuous pressing is the best strategy.
+   Make the cooldown longer than 4 s to give an advantage to a bigger button.
 3. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `Strings.load()`.
