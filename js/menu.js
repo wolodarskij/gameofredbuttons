@@ -195,11 +195,18 @@ class Menu {
         return items;
     }
 
-    // Three short lines with the numbers that matter for the player.
+    // Minutes and seconds that the button needs to grow from the start size to its maximum.
+    fullSizeText(stats) {
+        const ticks = (stats.maxRadius - LAYOUT.BUTTON_MIN_RADIUS) / stats.growth;
+        const seconds = Math.round(ticks * RULES.TICK_MS / 1000);
+        return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+    }
+
+    // Two short lines with the numbers that matter for the player.
     statsText(stats) {
         return t("ui.menu.stats", {
             maxRadius: stats.maxRadius,
-            growth: stats.growth,
+            fullTime: this.fullSizeText(stats),
             reliability: Math.round(stats.reliability * 100),
             doomsday: Math.round(stats.doomsdayChance * 100)
         });

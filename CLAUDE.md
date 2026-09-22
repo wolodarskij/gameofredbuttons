@@ -84,12 +84,18 @@ All numbers are in `js/constants.js`.
 - Button radius: `LAYOUT.BUTTON_MIN_RADIUS` (10) to the player `maxRadius` (default 200).
 - Tick: `RULES.TICK_MS` (100 ms). All animation times are multiples of the tick.
 - Fire test: `random * RULES.FIRE_ROLL_MAX (20) < sqrt(radius) * reliability`.
-- The AI thinks each `RULES.AI_THINK_TICKS` (10) ticks.
+- A button needs about five minutes to grow from the start size to its maximum.
+- After a malfunction, the button is dead for `RULES.MALFUNCTION_COOLDOWN` (50) ticks, then it starts again from the start size.
+- The computer player thinks each `RULES.AI_THINK_TICKS` (10) ticks. It presses when its own fire chance is
+  more than its target, or when the enemy fire chance is more than its panic value.
+  `RULES.AI_JITTER` changes the target a little each time. `RULES.AI_MAX_TARGET` keeps the target below the
+  best possible chance, thus a computer player always presses at some time.
 - Per-player stats come from `data/players.json`. `DEFAULT_STATS` in `constants.js` fills missing values.
   - `growth`: radius gain per tick. `maxRadius`: size limit.
   - `reliability`: multiplies `sqrt(radius)` in the fire test. Russia has 0.5.
   - `doomsdayChance`: chance of one automatic press after death.
-  - `aiAggression`, `aiDefence`: thresholds for the computer player.
+  - `aiAggression`: the fire chance that satisfies the computer player, as a part of `FIRE_ROLL_MAX`.
+    `aiDefence`: the enemy fire chance that makes the computer player press immediately.
 - The player selection screen shows `players.<id>.description` and the stats line `ui.menu.stats`.
 - A selection screen gets its columns from `Menu.rosterChoices()`. `Menu.randomChoice()` adds the Random column,
   which has the value null. `GameManager.initGame()` makes the choice when the opponent is null.
@@ -137,7 +143,8 @@ The failure lists are long, because they carry the joke. Two success lines for e
 
 1. Quotes of the politicians. Put them in `players.<id>.quotes` in `strings.json`.
    Show a random quote when the player presses the button.
-2. Balance. The computer logic in `nuclearAI.js` is opposite to the idea of the game: a bigger own button makes
-   the machine press less. Also, a failed press costs only 0.5 s, thus continuous pressing is the best strategy.
-   Make the cooldown longer than 4 s to give an advantage to a bigger button.
+2. Balance for a person. The fire chance is `sqrt(radius)`, thus a button of the start size still fires in
+   one press of six. A person who presses again after each cooldown wins more quickly than a person who waits.
+   To correct this, make the fire chance a steeper function of the size, for example `(radius / maxRadius)^2`.
+   The computer player is not affected, because it waits for its target chance.
 3. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `Strings.load()`.

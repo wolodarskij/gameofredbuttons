@@ -112,7 +112,15 @@ const LAYOUT = {
 const RULES = {
     TICK_MS: 100,
     FIRE_ROLL_MAX: 20,
-    AI_THINK_TICKS: 10
+    AI_THINK_TICKS: 10,
+    // Ticks between a malfunction and the start of the new button.
+    MALFUNCTION_COOLDOWN: 50,
+    // Ticks that the malfunction text stays on the label.
+    MALFUNCTION_TEXT: 30,
+    // Changes the target of the computer player by this part, up or down.
+    AI_JITTER: 0.3,
+    // The target of the computer player stays below this part of its best possible chance.
+    AI_MAX_TARGET: 0.85
 };
 
 // Per-player stats. data/players.json can override each value.

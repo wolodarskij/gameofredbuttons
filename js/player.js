@@ -76,8 +76,8 @@ class Player {
             this.button.shake();
             Button.shake([this.avatar]);
             this.label.setText(t("ui.game.buttonTooSmall"));
-            setTimeout(() => this.label.setText(this.name), speed * 20);
-            setTimeout(() => this.reactivatePlayer(), speed * 5);
+            setTimeout(() => this.label.setText(this.name), speed * RULES.MALFUNCTION_TEXT);
+            setTimeout(() => this.reactivatePlayer(), speed * RULES.MALFUNCTION_COOLDOWN);
         } else {
             // The doomsday device did not fire. The game ends.
             this.gameManager.endGame();
