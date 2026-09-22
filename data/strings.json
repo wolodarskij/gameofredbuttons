@@ -12,7 +12,7 @@
       "back": "Back",
       "replay": "Replay",
       "mainMenu": "Main Menu",
-      "stats": "Max size {maxRadius}  |  Full size in {fullTime}\nReliability {reliability}%  |  Dead hand {doomsday}%",
+      "stats": "Max size {maxRadius}  |  Full size in {fullTime}\nFull size chance {reliability}%  |  Dead hand {doomsday}%",
       "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
       "next": "Next",
       "choosePlayer2": "Choose Player 2",

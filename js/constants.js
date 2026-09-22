@@ -111,7 +111,9 @@ const LAYOUT = {
 
 const RULES = {
     TICK_MS: 100,
-    FIRE_ROLL_MAX: 20,
+    // The fire chance is reliability * (radius / maxRadius) to this power.
+    // A value above 1 makes a small button almost useless.
+    FIRE_EXPONENT: 1.5,
     AI_THINK_TICKS: 10,
     // Ticks between a malfunction and the start of the new button.
     MALFUNCTION_COOLDOWN: 50,

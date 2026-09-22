@@ -20,8 +20,8 @@ class NuclearAI extends Player {
     }
 
     // Waits until the own fire chance is good enough, or until the enemy button becomes dangerous.
-    // aggression is the fire chance that satisfies this player. defence is the enemy fire chance
-    // that makes this player press immediately. Both are parts of RULES.FIRE_ROLL_MAX.
+    // aggression is the fire chance in percent that satisfies this player. defence is the enemy
+    // fire chance in percent that makes this player press immediately.
     pressOrNot() {
         const foe = this.gameManager.otherPlayer(this);
         const own = this.fireChance(this.button.radius);
@@ -29,8 +29,8 @@ class NuclearAI extends Player {
 
         // A target above the best possible chance would stop this player from pressing.
         const best = this.fireChance(this.stats.maxRadius) * RULES.AI_MAX_TARGET;
-        const target = Math.min(this.aggression / RULES.FIRE_ROLL_MAX * 100, best);
-        const panic = this.defence / RULES.FIRE_ROLL_MAX * 100;
+        const target = Math.min(this.aggression, best);
+        const panic = this.defence;
         const jitter = 1 + (Math.random() - 0.5) * RULES.AI_JITTER;
 
         if (own >= target * jitter || threat >= panic) {

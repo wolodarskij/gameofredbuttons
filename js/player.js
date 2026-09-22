@@ -29,10 +29,16 @@ class Player {
         this.button.startGrowing();
     }
 
-    // Chance in percent that a press fires at the given radius.
+    // Part from 0 to 1 that a press fires at the given radius.
+    // A button at full size fires with the reliability of the player.
+    firePart(radius) {
+        const part = Math.pow(radius / this.stats.maxRadius, RULES.FIRE_EXPONENT);
+        return Math.min(1, part * this.stats.reliability);
+    }
+
+    // The same chance in percent, for the labels and for the computer player.
     fireChance(radius) {
-        const chance = Math.sqrt(radius) * this.stats.reliability / RULES.FIRE_ROLL_MAX;
-        return Math.min(100, Math.round(chance * 100));
+        return Math.round(this.firePart(radius) * 100);
     }
 
     onRadiusChange(radius) {
@@ -51,8 +57,7 @@ class Player {
     goingNuclear(radius) {
         const speed = this.gameManager.speed;
         radius = Math.round(radius);
-        const roll = Math.random() * RULES.FIRE_ROLL_MAX;
-        const fired = roll < Math.sqrt(radius) * this.stats.reliability;
+        const fired = Math.random() < this.firePart(radius);
 
         if (this.state === PLAYER_STATE.ALIVE) {
             this.gameManager.logger.press(this, radius, fired);
