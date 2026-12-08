@@ -1,39 +1,46 @@
 {
   "ui": {
-    "title": "Game of Red Buttons 2.0",
+    "title": "Game of Red Buttons",
     "menu": {
-      "onePlayer": "One Player",
+      "challenger": "The Challenger",
+      "challengerNote": "You against every tyrant, one after the other.",
       "twoPlayers": "Two Players",
+      "twoPlayersNote": "Split screen. Two leaders, one table.",
       "aiMatch": "AI Match",
+      "aiMatchNote": "Two machines decide. You watch.",
       "howToPlay": "How to play",
-      "choosePlayer": "Choose Player",
-      "choosePlayer1": "Choose Player 1",
-      "startGame": "Start game!",
+      "howToPlayNote": "Read the manual before you press.",
+      "choosePlayer1": "Player 1: choose a leader",
+      "choosePlayer2": "Player 2: choose a leader",
+      "next": "Next",
+      "startGame": "Start game",
       "back": "Back",
       "replay": "Replay",
-      "mainMenu": "Main Menu",
-      "stats": "Max size {maxRadius}  |  Full size in {fullTime}\nFull size chance {reliability}%  |  Dead hand {doomsday}%",
+      "retry": "Fight again",
+      "mainMenu": "Main menu",
+      "stats": "Max size {maxRadius} | Full size in {fullTime}\nFull size chance {reliability}% | Dead hand {doomsday}%",
       "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
-      "next": "Next",
-      "choosePlayer2": "Choose Player 2",
-      "chooseOpponent": "Choose Opponent",
-      "randomName": "Random",
-      "randomDescription": "The opponent is drawn\nwhen the match starts.\nYou find out together."
+      "stamp": "Top secret",
+      "selected": "Selected"
     },
     "help": {
-      "text": "Your red button grows while you wait. It needs about five minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n \nA leader who gets hit may fire back one last time. That is the dead hand.\nIt turns your victory into mutually assured destruction.\n \nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nIn two player mode both of you may use the mouse. Fight for it."
+      "title": "Operating manual",
+      "text": "Your red button grows while you wait. It needs about five minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nIt turns your victory into mutually assured destruction.\n\nThe Challenger: beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2."
     },
     "game": {
       "buttonWorks": "Button works good!",
       "buttonTooSmall": "Button too small!",
-      "wins": "{name} wins the Game of Red Buttons",
       "draw": "Mutually assured destruction",
       "fireChance": "Fire chance {percent}%",
       "hint": {
-        "onePlayer": "Click your button or press SPACE.\nA bigger button fires more often.",
-        "twoPlayers": "Player 1: SPACE or the mouse.\nPlayer 2: ENTER or the mouse.",
-        "aiMatch": "Two machines decide.\nSit back and watch."
-      }
+        "challenger": "Click your button or press SPACE. A bigger button fires more often.",
+        "twoPlayers": "Player 1: SPACE or the mouse. Player 2: ENTER or the mouse.",
+        "aiMatch": "Two machines decide. Sit back and watch."
+      },
+      "wins": "{name} wins",
+      "you": "You",
+      "cooldown": "Button dead. Restart in {seconds} s",
+      "player": "Player {n}"
     },
     "story": {
       "line": "{time} [{tag}] {text}",
@@ -53,9 +60,48 @@
       "doomsdayFailed": "{name} | automatic press | NO EFFECT",
       "win": "{name} wins",
       "draw": "no winner | mutually assured destruction",
-      "skipped": "... {count} earlier entries skipped",
       "genericSuccess": "the button worked"
-    }
+    },
+    "subtitle": "The Challenger",
+    "challenger": {
+      "requisition": "Requisition form",
+      "pointsLeft": "Points left",
+      "intro": "Your button is cheap. Improve it before you sit down at the table.",
+      "afterWin": "{name} is finished. The ministry sends {points} more points.",
+      "ladder": "The tyrants",
+      "next": "Next",
+      "beaten": "Finished",
+      "fight": "Sit down at the table",
+      "tyrantOf": "Tyrant {n} of {total}",
+      "won": "You defeated {name}",
+      "lost": "{name} defeated you",
+      "draw": "Mutually assured destruction",
+      "lostNote": "Nothing is lost but time. {name} waits at the table again.",
+      "continue": "Fill in the requisition",
+      "victoryTitle": "The last red button is silent",
+      "victoryText": "Every tyrant is finished. You are the only one left with a red button.\nThat makes you the new tyrant.",
+      "upgrade": {
+        "growth": "Growth",
+        "growthNote": "Size gain per tick",
+        "maxRadius": "Max size",
+        "maxRadiusNote": "Size limit of the button",
+        "reliability": "Reliability",
+        "reliabilityNote": "Fire chance at full size",
+        "doomsdayChance": "Dead hand",
+        "doomsdayChanceNote": "Chance of one last press after death"
+      },
+      "add": "Add one point to {name}",
+      "remove": "Take back one point from {name}"
+    },
+    "stages": [
+      "Toy",
+      "Armed",
+      "Hot",
+      "Guarded",
+      "Glowing",
+      "Much bigger"
+    ],
+    "plaque": "Much bigger\nand more powerful"
   },
   "players": {
     "trump": {
@@ -190,6 +236,29 @@
       "successReasons": [
         "the request was approved with high confidence",
         "the objective function is now satisfied"
+      ]
+    },
+    "challenger": {
+      "name": "The Challenger",
+      "description": "Nobody voted for this button.\nIt came from the lowest bidder.\nIt gets better with requisitions.",
+      "quotes": [],
+      "malfunctionReasons": [
+        "the button came from the lowest bidder",
+        "the manual is in a language that nobody at the ministry reads",
+        "the warranty card was still in the box",
+        "the missile was on loan to a museum",
+        "the launch key opened only the coffee machine",
+        "the budget committee asked for a second opinion",
+        "the button was a prop from a television show",
+        "the guidance system pointed at the ministry of finance",
+        "the batteries were not included",
+        "the launch crew was on a training course about launches",
+        "the button needs an update and the update needs a reboot",
+        "the silo door was painted shut for the inspection"
+      ],
+      "successReasons": [
+        "the requisition paid off",
+        "the cheap button worked one time, and one time was enough"
       ]
     }
   }

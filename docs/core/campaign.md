@@ -1,0 +1,23 @@
+# ChallengerRun
+
+Path: `src/core/campaign.js`
+
+## Function
+
+The run of The Challenger: the next tyrant, the points and the upgrade levels of the challenger's button.
+
+## Members
+
+- `UPGRADE_STATS`: `growth`, `maxRadius`, `reliability`, `doomsdayChance`.
+- `index`: the number of beaten tyrants. `opponentId`: the id of the next tyrant, null after the last.
+- `points`: points that are not spent. `levels`: points spent on each stat. `beaten`: ids of beaten tyrants.
+- `value(stat)`: `startStats[stat] + level * gainPerPoint[stat]`. `stats()`: all four values.
+- `canRaise(stat)`, `raise(stat)`: spends one point. A stat in `limits` takes no point above its limit.
+- `snapshot()`: a copy of the levels when the form opens. `canLower(stat, floor)`, `lower(stat, floor)`:
+  takes back one point, but not below the snapshot. Points of an earlier form stay spent.
+- `recordWin()`: the next tyrant comes, and `pointsPerWin` points arrive when the run is not finished.
+- `finished`: true after the last tyrant.
+
+## Used by
+
+`src/view/app.js`, `src/view/screens.js`, `tools/play.mjs`, `tools/test.mjs`.

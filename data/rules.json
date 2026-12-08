@@ -1,0 +1,19 @@
+{
+    "tickMs": 100,
+    "fireExponent": 1.5,
+    "minRadius": 10,
+    "pressDelayTicks": 1,
+    "malfunctionCooldown": 50,
+    "aiThinkTicks": 10,
+    "aiJitter": 0.3,
+    "aiMaxTarget": 0.85,
+    "defaultStats": {
+        "growth": 1,
+        "maxRadius": 200,
+        "reliability": 1.0,
+        "doomsdayChance": 0.5,
+        "aiAggression": 6,
+        "aiDefence": 9
+    },
+    "stages": [0, 0.15, 0.3, 0.5, 0.7, 0.9]
+}

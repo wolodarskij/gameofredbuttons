@@ -5,23 +5,24 @@ This document uses ASD-STE100 Simplified Technical English.
 
 ## Project
 
-Game of Red Buttons is a browser game. Two world leaders sit at two red nuclear buttons.
+Game of Red Buttons is a browser game. World leaders sit at the two ends of a table, each with a red nuclear button.
 Each button grows with time. A bigger button has a higher chance to fire.
 A smaller button has a higher chance to malfunction.
 The idea comes from the Trump quote about a nuclear button that is "much bigger and more powerful".
 
-The game is vanilla JavaScript with Raphael SVG. There is no build step and no package manager.
+The game is vanilla JavaScript ES modules with three.js. The browser loads the modules through an import map.
+There is no build step and no package manager.
 
 ## How to run
 
-The game loads JSON files with `fetch()`. Browsers do not permit `fetch()` from a `file://` URL.
+The game loads JSON files and ES modules with `fetch()`. Browsers do not permit this from a `file://` URL.
 A local HTTP server is necessary.
 
 On Windows, start `play.bat` in the repository root. It finds Python or Node.js,
 starts the server and opens the browser. Close the window to stop the server.
 
 To start the server manually, use one of these commands in the repository root.
-Then open `http://localhost:8000`.
+Then open `http://localhost:8000`. Add `?seed=<n>` to the URL to start the random streams with a seed.
 
 ```bash
 python -m http.server 8000
@@ -35,117 +36,120 @@ npx serve -l 8000
 
 The file `.claude/launch.json` has the same server for the Claude preview tool.
 
+Tests and headless runs of the core use Node.js:
+
+```bash
+node tools/test.mjs
+node tools/play.mjs --seed 42
+node tools/play.mjs --seeds 100
+```
+
 ## Structure
+
+The documentation of each module is in `docs/`. Start with `docs/index.md`.
 
 | File | Function |
 | --- | --- |
 | `play.bat` | Windows launcher. Starts a local server and opens the browser. |
-| `index.html` | Loads the scripts in the correct order. Keep the order. |
+| `index.html` | The import map for three.js, the overlay elements and `src/main.js`. |
 | `data/strings.json` | All user-visible text. Keys are dot paths, for example `ui.menu.back`. |
-| `data/players.json` | Player configuration without text: `id`, `image`, `country`, `stats`. |
-| `js/constants.js` | Game modes, player states, keys, colors, fonts, type scale, layout and game rules. |
-| `js/strings.js` | Loads the string table. `t(key, params)` returns a text and fills `{placeholders}`. |
-| `js/textlabel.js` | `TextLabel` text element. `makeButton()` makes a clickable text, `makePanel()` a soft panel. `asBody()` and `asLog()` change the style. |
-| `js/logger.js` | `Logger` match log. Records presses and writes the end-of-match story. |
-| `js/nuclearblast.js` | `NuclearBlast` explosion picture. |
-| `js/button.js` | `Button` the red button. Grows each tick. An invisible hit circle keeps the click target at least `BUTTON_HIT_MIN_RADIUS`. |
-| `js/player.js` | `Player` base class. Owns a button, an avatar, a blast area and a state. |
-| `js/humanPlayer.js` | `HumanPlayer` uses mouse and keyboard. |
-| `js/nuclearAI.js` | `NuclearAI` computer player. |
-| `js/menu.js` | `Menu` main menu, player selection and help screen. |
-| `js/gamemanager.js` | `GameManager` builds a match, reacts to blasts and ends the match. |
-| `js/redbutton.js` | Entry point. Loads the JSON files, makes a paper that fills the window, then makes the `GameManager`. |
-| `3dpart/raphael.min.js` | Raphael SVG library. Do not change. |
-| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. `svg/random.svg` is the icon for the Random opponent. |
+| `data/players.json` | Leader configuration without text: `id`, `image`, `country`, `stats`. |
+| `data/rules.json` | Game rules and numbers: tick, fire exponent, cooldown, computer player, default stats, growth stages. |
+| `data/challenger.json` | The Challenger: order of the tyrants, start stats, points, gain per point, limits. |
+| `src/core/` | The rules of the game. No DOM, no three.js, no `Math.random`. |
+| `src/core/rng.js` | `RandomStreams`: seeded named random streams. |
+| `src/core/rules.js` | Fire chance, size part, growth stage, full size time. |
+| `src/core/match.js` | `Match`: one match of two sides, driven by ticks. Takes presses, emits events, keeps a log. |
+| `src/core/ai.js` | `aiWantsPress()`: the decision of the computer player. |
+| `src/core/campaign.js` | `ChallengerRun`: the run of The Challenger, points and upgrades. |
+| `src/core/story.js` | `buildStory()`: the match log as end screen lines. |
+| `src/view/` | The three.js view and the DOM overlay. It holds no game rule. |
+| `src/view/app.js` | `App`: renderer, render loop, cameras, input, flow between the screens. |
+| `src/view/matchView.js` | `MatchView`: connects one `Match` to the 3D models and the display. |
+| `src/view/buttonModel.js` | `ButtonModel`: the 3D red button with its growth stages. |
+| `src/view/leaderModel.js` | `LeaderModel`: a leader at the table. |
+| `src/view/blast.js` | `Blast`: the 3D nuclear blast. |
+| `src/view/warRoom.js` | `WarRoom`: table, ring lamp, maps, lights. |
+| `src/view/screens.js` | `Screens`: main menu, leader choice, requisition form, help, end screen. |
+| `src/view/hud.js` | `Hud`: the brass plates during a fight. |
+| `src/view/look.js` | Visual constants: colors, sizes, positions, animation times. |
+| `src/main.js` | Entry point. Loads the JSON files and makes the `App`. |
+| `tools/` | `test.mjs` tests the core. `play.mjs` plays headless runs with bots. |
+| `3dpart/three/` | three.js 0.187.0 (`three.module.js`, `three.core.js`, `RoomEnvironment`). Do not change. |
+| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. |
 
 ## Game flow
 
-1. `redbutton.js` loads `strings.json` and `players.json`. It joins them into a player list.
-2. `Menu` shows the modes: One Player, Two Players, AI Match, How to play. The red button above the title pulses and explodes when clicked.
-   One Player: the user picks a leader, then the opponent. The opponent list has a Random choice, which is the default.
-   Two Players: each player picks a leader.
-3. `GameManager.initGame(mode, playerIndex, player2Index)` makes two buttons, two blast areas and two players.
-   When `player2Index` is not given, the opponent is random.
-4. Each `Button` grows `growth` pixels per tick. A tick is `RULES.TICK_MS` milliseconds.
-5. `Button.pressButton()` sinks the button, waits a short moment, then calls `Player.goingNuclear(radius)` and springs back.
-   A fired button shows a white flash ring. A malfunction shakes the button and the face.
-   The button ignores presses while it is down or hidden (`Button.active`).
-6. `goingNuclear` compares `Math.random()` with `Player.firePart(radius)`.
-   - Fired: the player becomes `WINNER`. `GameManager.nuclearBlast()` kills the other player.
-   - Not fired: the label shows "Button too small!". The button starts again after a short delay.
-7. A killed player that was `ALIVE` uses the doomsday device with its `doomsdayChance`.
-   The doomsday device presses the button one more time. It can turn a victory into a draw.
-8. `GameManager.endGame()` shows the winner or the draw text, the story from `Logger`, and the Replay and Main Menu buttons.
+1. `main.js` loads the four JSON files. It joins `players.json` with the names in `strings.json`.
+2. The main menu shows The Challenger, Two Players, AI Match and How to play. A demo button in the middle of the
+   table grows through all stages again and again.
+3. The Challenger: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Trump, AGI).
+   The camera is first person, behind the own button. The tyrant sits at the other end of the table.
+   - A requisition form comes before the first fight and after each win. The player spends points on growth,
+     max size, reliability and dead hand. A point can be taken back on the same form, not later.
+   - A loss or a draw starts the fight again against the same tyrant. Beaten tyrants stay beaten.
+   - The run ends after AGI.
+4. Two Players: each player picks a leader. AI Match: the leaders are drawn from the `draw` stream.
+   Both modes use a split screen: each half shows the first-person view of one side.
+   The camera of a side does not show its own leader (render layers `LEADER_LAYER`).
+5. `Match.step()` advances one tick of `rules.tickMs`. Each growing button gains `growth`.
+   A press sinks the button. The result comes after `pressDelayTicks`.
+6. The fire test compares the `fire` stream with the fire part of the radius at the press.
+   - Fired: the side becomes `WINNER`. The other side is killed.
+   - Not fired: the button is dead for `malfunctionCooldown` ticks, then starts again from the start size.
+7. A killed side that was `ALIVE` uses the dead hand with its `doomsdayChance` (`doomsday` stream).
+   The dead hand presses the button one more time. It can turn a victory into a draw.
+8. The end screen shows the result, the story of the match on a teletype tape, and the actions.
 
 ## Game rules and numbers
 
-All numbers are in `js/constants.js`.
+All numbers are in `data/rules.json` and `data/challenger.json`.
 
-- Button radius: `LAYOUT.BUTTON_MIN_RADIUS` (10) to the player `maxRadius` (default 200).
-- Tick: `RULES.TICK_MS` (100 ms). All animation times are multiples of the tick.
-- Fire test: `Math.random() < reliability * (radius / maxRadius) ^ RULES.FIRE_EXPONENT (1.5)`.
-  A button at full size fires with the reliability of the player. A button at the start size fires in
-  about one press of 100. Thus a person must let the button grow.
-- A button needs about five minutes to grow from the start size to its maximum.
-- After a malfunction, the button is dead for `RULES.MALFUNCTION_COOLDOWN` (50) ticks, then it starts again from the start size.
-- The computer player thinks each `RULES.AI_THINK_TICKS` (10) ticks. It presses when its own fire chance is
-  more than its target, or when the enemy fire chance is more than its panic value.
-  `RULES.AI_JITTER` changes the target a little each time. `RULES.AI_MAX_TARGET` keeps the target below the
-  best possible chance, thus a computer player always presses at some time.
-- Per-player stats come from `data/players.json`. `DEFAULT_STATS` in `constants.js` fills missing values.
-  - `growth`: radius gain per tick. `maxRadius`: size limit.
-  - `reliability`: the fire chance when the button is at full size. Russia has 0.40.
-  - `doomsdayChance`: chance of one automatic press after death.
-  - `aiAggression`: the fire chance in percent that satisfies the computer player.
-    `aiDefence`: the enemy fire chance in percent that makes the computer player press immediately.
-- The player selection screen shows `players.<id>.description` and the stats line `ui.menu.stats`.
-- A selection screen gets its columns from `Menu.rosterChoices()`. `Menu.randomChoice()` adds the Random column,
-  which has the value null. `GameManager.initGame()` makes the choice when the opponent is null.
-  More than `LAYOUT.CHOOSE_WIDE_COUNT` columns give a smaller column width and the `TEXT_SIZE.TINY` font.
-- Replay repeats the request, not the result (`GameManager.lastRequest`). A replay of a random match draws again.
-- In a match, each side shows the leader at the top (`LAYOUT.PLAYER_AVATAR_Y`), then the name, then the
-  current fire chance (`ui.game.fireChance`). The button is below them (`LAYOUT.BUTTON_Y`), clear of the face.
-  The face does not move or change size while the button grows.
-- A control hint for the mode (`ui.game.hint.<mode>`) sits between the two leaders during play.
+- Button radius: `minRadius` (10) to the player `maxRadius`.
+- Tick: `tickMs` (100 ms).
+- Fire test: `random < reliability * (radius / maxRadius) ^ fireExponent (1.5)`.
+- Growth stages: `stages` holds the start of each stage as a part of the way to full size.
+  0 Toy, 1 Armed (hazard collar), 2 Hot (warning lamps), 3 Guarded (steel guard), 4 Glowing (red halo),
+  5 Much bigger (sparks and a brass plate). The names are `ui.stages` in `strings.json`.
+- The computer player thinks each `aiThinkTicks` ticks. It presses when its own fire chance is more than its
+  target, or when the enemy fire chance is more than its panic value. `aiJitter` changes the target each time.
+  `aiMaxTarget` keeps the target below the best possible chance.
+- Per-player stats come from `data/players.json`. `defaultStats` in `rules.json` fills missing values.
+- The challenger: `startStats`, `startPoints` (3), `pointsPerWin` (3), `gainPerPoint`, and `limits` for the chances.
+- Each system draws from its own named stream: `fire`, `doomsday`, `ai`, `story`, `draw`.
 - Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode.
-- Modes: `GAME_MODE.ONE_PLAYER` (1), `GAME_MODE.TWO_PLAYERS` (2), `GAME_MODE.AI_MATCH` (3).
-- Player states: `PLAYER_STATE.DEAD` (0), `ALIVE` (1), `WINNER` (2).
 
 ## Match log and story
 
-`Logger` records these events: `start`, `press` (radius, fired), `doomsday` (fired), `end` (winner).
-`Logger.buildStory()` converts the events into sentences. The sentences come from `ui.story.*` in `strings.json`.
-Consecutive failed presses of one player become one sentence with a count.
-`Logger.storyLines(maxLines)` cuts long entries at `LAYOUT.STORY_WRAP_CHARS` and indents the continuation.
-It drops the oldest entries until the log fits in `LAYOUT.STORY_MAX_LINES` lines.
-The log panel grows with the number of lines. The end screen comes after the blast animations start.
+`Match` records these entries: `start`, `press` (radius, fired), `doomsday` (fired), `end` (winner).
+`buildStory()` converts them into lines. The sentences come from `ui.story.*` in `strings.json`.
+Consecutive failed presses of one side become one line with a count.
 A failed press takes a random phrase from `players.<id>.malfunctionReasons`. A press that fires takes one from
 `players.<id>.successReasons`. When a list is empty, the story uses `ui.story.genericReason` or `ui.story.genericSuccess`.
-The failure lists are long, because they carry the joke. Two success lines for each leader are sufficient.
-`Player.killPlayer()` calls `Button.cancelPress()` first, so a press that has no result yet does not become a dead hand press.
+The challenger has its own lists under `players.challenger`.
 
 ## Rules for code changes
 
 - Put all user-visible text in `data/strings.json`. Do not write text in JavaScript files.
-- Get text with `t("key")` or `t("key", { name: value })`.
+- Get text with `t("key")` or `t("key", { name: value })` from `src/view/strings.js`.
 - Put all text of one player under `players.<id>` in `strings.json`.
-- Put player configuration without text in `data/players.json`.
-- Use the constants in `js/constants.js`. Do not write magic numbers or color codes in the game files.
-- Use the type scale `TEXT_SIZE` for all font sizes. Use `FONT.FAMILY` for headings and `asBody()` for longer text.
-- The stage is a fixed 1200x700 view box. The SVG fills the window and scales with `xMidYMid meet`. Keep all positions in stage units.
-- Keep vanilla JavaScript. Do not add a build step, a bundler or ES modules.
-- Keep the script order in `index.html`. A file can use only the classes that load before it.
+- Put player configuration without text in `data/players.json`. Put rule numbers in `data/rules.json`.
+- `src/core/` imports nothing from `src/view/` and no three.js. It touches no DOM and never calls `Math.random`.
+- `src/view/` holds no game rule. It reads the match state and sends commands.
+- Put visual numbers and colors in `src/view/look.js`. Do not write magic numbers in the view files.
+- Make one `WebGLRenderer` and drive it with `renderer.setAnimationLoop()`.
+- Call `dispose()` on each geometry, material and texture that the view removes.
+- Keep vanilla JavaScript ES modules. Do not add a build step or a bundler.
 - Use `const` and `let`. Do not use `var`.
 - Use arrow functions for callbacks. Do not use `var self = this`.
 - Use four spaces for indentation.
 - Write comments, commit messages and documents in ASD-STE100 Simplified Technical English.
-- Keep the game logic identical when you refactor. Do not change the random rolls or the timings.
+- Run `node tools/test.mjs` before you say that a change of the core works.
 
 ## Roadmap
 
 1. Quotes of the politicians. Put them in `players.<id>.quotes` in `strings.json`.
    Show a random quote when the player presses the button.
-2. The length of a match. A simulation gives a median of 3 minutes, but one match of ten is longer than
-   9 minutes, because each malfunction removes all the growth. A smaller loss after a malfunction would
+2. The length of a match. Each malfunction removes all the growth. A smaller loss after a malfunction would
    make the long matches shorter.
-3. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `Strings.load()`.
+3. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `loadStrings()`.

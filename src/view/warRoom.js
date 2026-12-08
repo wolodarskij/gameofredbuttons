@@ -1,0 +1,148 @@
+// The war room: the floor, the long table with green felt, the ring lamp above it,
+// the situation map on the two end walls, and the lights.
+
+import * as THREE from "three";
+import { COLOR, ROOM } from "./look.js";
+import { mapTexture, blipPositions } from "./textures.js";
+import { mulberry32 } from "../core/rng.js";
+
+// A fixed seed: the map looks the same in each session.
+const MAP_SEED = 1962;
+const BLIPS = 14;
+
+export class WarRoom {
+    constructor(scene) {
+        this.scene = scene;
+        this.root = new THREE.Group();
+        scene.add(this.root);
+        this.disposables = [];
+        this.time = 0;
+        const track = (item) => {
+            this.disposables.push(item);
+            return item;
+        };
+
+        scene.background = new THREE.Color(COLOR.BUNKER);
+        scene.fog = new THREE.Fog(COLOR.BUNKER, 5, 14);
+
+        const floor = new THREE.Mesh(track(new THREE.PlaneGeometry(30, 30)),
+            track(new THREE.MeshStandardMaterial({ color: COLOR.FLOOR, roughness: 0.95 })));
+        floor.rotation.x = -Math.PI / 2;
+        floor.receiveShadow = true;
+        this.root.add(floor);
+
+        this.buildTable(track);
+        this.buildLamp(track);
+        this.buildMaps(track);
+        this.buildLights();
+    }
+
+    buildTable(track) {
+        const top = ROOM.TABLE_TOP;
+        const felt = track(new THREE.MeshStandardMaterial({ color: COLOR.FELT, roughness: 1 }));
+        const wood = track(new THREE.MeshStandardMaterial({ color: COLOR.WOOD, roughness: 0.45, metalness: 0.05 }));
+
+        const slab = new THREE.Mesh(track(new THREE.BoxGeometry(ROOM.TABLE_WIDTH, ROOM.TABLE_THICKNESS, ROOM.TABLE_LENGTH)),
+            [wood, wood, felt, wood, wood, wood]);
+        slab.position.y = top - ROOM.TABLE_THICKNESS / 2;
+        slab.receiveShadow = true;
+        slab.castShadow = true;
+        this.root.add(slab);
+
+        // A wood rim around the felt.
+        const rimGeometryLong = track(new THREE.BoxGeometry(0.06, 0.03, ROOM.TABLE_LENGTH + 0.06));
+        const rimGeometryShort = track(new THREE.BoxGeometry(ROOM.TABLE_WIDTH + 0.06, 0.03, 0.06));
+        for (const side of [-1, 1]) {
+            const long = new THREE.Mesh(rimGeometryLong, wood);
+            long.position.set(side * ROOM.TABLE_WIDTH / 2, top + 0.005, 0);
+            this.root.add(long);
+            const short = new THREE.Mesh(rimGeometryShort, wood);
+            short.position.set(0, top + 0.005, side * ROOM.TABLE_LENGTH / 2);
+            this.root.add(short);
+        }
+
+        const legGeometry = track(new THREE.BoxGeometry(0.5, top - ROOM.TABLE_THICKNESS, 0.5));
+        for (const z of [-1.2, 1.2]) {
+            const leg = new THREE.Mesh(legGeometry, wood);
+            leg.position.set(0, (top - ROOM.TABLE_THICKNESS) / 2, z);
+            this.root.add(leg);
+        }
+    }
+
+    // The ring lamp hangs above the table and lights it from above.
+    buildLamp(track) {
+        this.lampMaterial = track(new THREE.MeshStandardMaterial({ color: COLOR.LAMP, emissive: COLOR.LAMP, emissiveIntensity: 1.6 }));
+        const ring = new THREE.Mesh(track(new THREE.TorusGeometry(ROOM.LAMP_RADIUS, 0.04, 12, 96)), this.lampMaterial);
+        ring.rotation.x = Math.PI / 2;
+        ring.scale.set(0.75, 1.6, 1);
+        ring.position.y = ROOM.LAMP_Y;
+        this.root.add(ring);
+    }
+
+    buildMaps(track) {
+        const random = mulberry32(MAP_SEED);
+        this.mapTexture = track(mapTexture(random));
+        const material = track(new THREE.MeshStandardMaterial({
+            map: this.mapTexture, emissive: 0xffffff, emissiveMap: this.mapTexture, emissiveIntensity: 0.55, roughness: 0.8
+        }));
+        const geometry = track(new THREE.PlaneGeometry(ROOM.MAP_WIDTH, ROOM.MAP_HEIGHT));
+        this.blipMaterial = track(new THREE.MeshBasicMaterial({ color: COLOR.RED, transparent: true }));
+        const blipGeometry = track(new THREE.CircleGeometry(0.035, 12));
+        this.blips = [];
+
+        // One map behind each end of the table.
+        for (const end of [-1, 1]) {
+            const map = new THREE.Mesh(geometry, material);
+            map.position.set(0, ROOM.MAP_Y, end * ROOM.WALL_Z);
+            map.rotation.y = end > 0 ? Math.PI : 0;
+            this.root.add(map);
+            for (const blip of blipPositions(random, BLIPS)) {
+                const mesh = new THREE.Mesh(blipGeometry, this.blipMaterial.clone());
+                this.disposables.push(mesh.material);
+                const x = (blip.x - 0.5) * ROOM.MAP_WIDTH;
+                const y = ROOM.MAP_Y + (0.5 - blip.y) * ROOM.MAP_HEIGHT;
+                mesh.position.set(end > 0 ? -x : x, y, end * (ROOM.WALL_Z - 0.01));
+                mesh.rotation.y = map.rotation.y;
+                mesh.userData.phase = blip.phase;
+                this.root.add(mesh);
+                this.blips.push(mesh);
+            }
+        }
+    }
+
+    buildLights() {
+        const hemi = new THREE.HemisphereLight(0x9fb4a8, 0x1a1410, 0.5);
+        this.root.add(hemi);
+
+        const spot = new THREE.SpotLight(COLOR.LAMP, 40, 8, Math.PI / 4.2, 0.55, 1.4);
+        spot.position.set(0, ROOM.LAMP_Y + 0.6, 0);
+        spot.target.position.set(0, ROOM.TABLE_TOP, 0);
+        spot.castShadow = true;
+        spot.shadow.mapSize.set(1024, 1024);
+        spot.shadow.bias = -0.0005;
+        // The leaders are on their own render layers. They still cast shadows.
+        spot.shadow.camera.layers.enableAll();
+        this.root.add(spot);
+        this.root.add(spot.target);
+
+        // Two lights for the blasts, one for each end of the table. Their intensity is 0 at rest.
+        this.blastLights = [0, 1].map(() => {
+            const light = new THREE.PointLight(COLOR.FIRE, 0, 8, 1.5);
+            this.root.add(light);
+            return light;
+        });
+    }
+
+    update(dt) {
+        this.time += dt;
+        for (const blip of this.blips) {
+            blip.material.opacity = 0.25 + 0.75 * Math.max(0, Math.sin(this.time * 1.7 + blip.userData.phase));
+        }
+    }
+
+    dispose() {
+        this.root.removeFromParent();
+        for (const item of this.disposables) item.dispose();
+        this.disposables = [];
+    }
+}
