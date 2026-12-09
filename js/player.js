@@ -2,7 +2,8 @@
 
 class Player {
     // config: { id, name, image, country, stats } from GameManager.players.
-    constructor(gameManager, button, nuclear, config) {
+    // mirrored: true shows the leader picture flipped left to right.
+    constructor(gameManager, button, nuclear, config, mirrored) {
         const half = LAYOUT.AVATAR_SIZE / 2;
         this.gameManager = gameManager;
         this.button = button;
@@ -22,11 +23,23 @@ class Player {
 
         // Only the button takes the mouse. The face and the labels let the clicks through.
         this.avatar.node.style.pointerEvents = "none";
+        if (mirrored) {
+            this.mirrorAvatar();
+        }
         this.label.label.node.style.pointerEvents = "none";
         this.chance.label.node.style.pointerEvents = "none";
 
         this.onRadiusChange(this.button.radius);
         this.button.startGrowing();
+    }
+
+    // Flips the leader picture left to right about its own center.
+    // The CSS scale property adds to the Raphael transform, thus the shake and the death animation still work.
+    mirrorAvatar() {
+        const style = this.avatar.node.style;
+        style.transformBox = "fill-box";
+        style.transformOrigin = "center";
+        style.scale = LAYOUT.AVATAR_MIRROR_SCALE;
     }
 
     // Part from 0 to 1 that a press fires at the given radius.

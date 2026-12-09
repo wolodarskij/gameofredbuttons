@@ -65,9 +65,12 @@ class GameManager {
         const types = PLAYER_TYPES[mode];
         const configs = [this.players[playerIndex], this.players[player2Index]];
 
+        // Two players with the same leader: the second picture is the mirror image of the first.
+        const sameLeader = mode === GAME_MODE.TWO_PLAYERS && playerIndex === player2Index;
+
         this.matchPlayers = [];
         for (let i = 0; i < 2; i++) {
-            this.matchPlayers.push(new types[i](this, this.buttons[i], this.nuclear[i], configs[i]));
+            this.matchPlayers.push(new types[i](this, this.buttons[i], this.nuclear[i], configs[i], sameLeader && i === 1));
         }
 
         this.label = new TextLabel(this.paper, LAYOUT.CENTER_X, LAYOUT.GAME_TITLE_Y, t("ui.title"), TEXT_SIZE.TITLE);

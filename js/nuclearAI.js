@@ -1,8 +1,8 @@
 // A player controlled by the computer.
 
 class NuclearAI extends Player {
-    constructor(gameManager, button, nuclear, config) {
-        super(gameManager, button, nuclear, config);
+    constructor(gameManager, button, nuclear, config, mirrored) {
+        super(gameManager, button, nuclear, config, mirrored);
         this.aggression = this.stats.aiAggression;
         this.defence = this.stats.aiDefence;
         this.interval = null;

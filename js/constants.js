@@ -69,6 +69,7 @@ const LAYOUT = {
     BLAST_Y: 50,
     BLAST_SIZE: 500,
     AVATAR_SIZE: 100,
+    AVATAR_MIRROR_SCALE: "-1 1",
     // Main menu
     HERO_Y: 120,
     HERO_RADIUS: 60,

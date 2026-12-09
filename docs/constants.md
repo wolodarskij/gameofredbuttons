@@ -39,3 +39,7 @@ These scripts read `RULES` and `DEFAULT_STATS`:
 - `js/nuclearAI.js` reads `RULES.AI_THINK_TICKS`, `RULES.AI_MAX_TARGET`, and `RULES.AI_JITTER`.
 - `js/menu.js` reads `RULES.TICK_MS` to format the full-size time.
 - `js/gamemanager.js` reads `RULES.TICK_MS` to set the match tick speed.
+
+### `LAYOUT.AVATAR_MIRROR_SCALE`
+
+`LAYOUT.AVATAR_MIRROR_SCALE`: `"-1 1"`. `Player.mirrorAvatar()` writes this value to the CSS `scale` property of the leader picture. The picture flips left to right.
