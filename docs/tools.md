@@ -18,6 +18,22 @@ Headless runs of The Challenger with bots and no renderer.
 The bot spends its points in turn on the four stats and plays as a computer player with `botAggression` and
 `botDefence` of `data/challenger.json`. It exports `playRun()` and `playFight()` for `test.mjs`.
 
+## `tools/editor_server.py`
+
+Run: `python tools/editor_server.py [--port 8000]` in the repository root, or start `editor.bat`.
+Python standard library only. It listens on `127.0.0.1` and refuses a port that another program uses.
+
+- Serves the repository root like `python -m http.server`, with `Cache-Control: no-store` on each response.
+  Thus the game and the editors read the files on the disk at each load.
+- `PUT /api/data/<name>` writes `data/<name>` for `strings.json`, `rules.json`, `players.json` and `challenger.json`.
+  - 403: another file name. 400: the body is not valid JSON.
+  - 409: the header `X-Base-SHA1` differs from the SHA-1 of the file on the disk.
+  - 200: the file is written through a temporary file and `os.replace`. The reply is `{ "hash": <SHA-1> }`.
+- `GET /api/code-keys` gives `{ "keys": [...], "prefixes": [...] }`: the literal keys of the calls
+  `t("...")` and `lookup("...")` in `src/**/*.js`, and the literal starts of the keys that the code builds with `+`.
+
+Used by `editor.html` (`src/editor/main.js`, `src/editor/store.js`) and `editor.bat`.
+
 ## Uses
 
 `src/core/*.js`, `data/rules.json`, `data/challenger.json`, `data/players.json`.

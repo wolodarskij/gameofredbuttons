@@ -261,5 +261,110 @@
         "the cheap button worked one time, and one time was enough"
       ]
     }
+  },
+  "editor": {
+    "title": "Game of Red Buttons: editors",
+    "tab": {
+      "texts": "Texts",
+      "rules": "Rules"
+    },
+    "save": "Save",
+    "playTest": "Play-test",
+    "saved": "All changes saved",
+    "unsaved": "Unsaved changes: {files}",
+    "invalid": "Correct the {count} marked values before you save.",
+    "saveFailed": "The save of {file} failed: {reason}",
+    "conflict": "{file} changed on the disk after this page loaded it. Reload the page to get the new file. The changes in this page are then lost.",
+    "noServer": "Only the editor server can save. Start editor.bat, or run: python tools/editor_server.py",
+    "confirmSave": "Save the changes before the game opens?\nCancel opens the game with the last saved files.",
+    "texts": {
+      "search": "Search keys and texts",
+      "results": "{count} results for \"{query}\"",
+      "noResults": "No key and no text contains \"{query}\".",
+      "rows": "{count} rows",
+      "addRow": "Add row",
+      "removeRow": "Remove",
+      "moveUp": "Up",
+      "moveDown": "Down",
+      "addKey": "Add key",
+      "issues": "Checks: {count} problems",
+      "noIssues": "Checks: no problems"
+    },
+    "check": {
+      "missing": {
+        "code": "The code uses this key. The string table does not have it.",
+        "players": "Another player has this key. This player does not have it."
+      },
+      "empty": "The text is empty.",
+      "placeholders": "The placeholders {now} are different from the loaded text: {was}.",
+      "noCodeKeys": "The check of the keys of the code needs the editor server. Start editor.bat."
+    },
+    "rules": {
+      "file": {
+        "rules": "Rules",
+        "players": "Leaders",
+        "challenger": "The Challenger"
+      },
+      "leaderInfo": "{id} | {country} | {image}",
+      "range": "{min} to {max}",
+      "outOfRange": "Use a value from {min} to {max}.",
+      "notNumber": "Enter a number.",
+      "notInt": "Enter a whole number.",
+      "stage": "Stage {n}: {name}",
+      "stagesOrder": "The first stage starts at 0. Each stage starts after the stage before it.",
+      "maxBelowMin": "Use a value more than the start size minRadius ({min}).",
+      "orderEmpty": "The order needs one leader at least.",
+      "orderDuplicate": "Each leader can be in the order one time only.",
+      "orderUnknown": "Each leader of the order must be in data/players.json.",
+      "addLeader": "Add leader"
+    },
+    "unit": {
+      "ms": "ms",
+      "ticks": "ticks",
+      "size": "size units",
+      "sizePerTick": "size units per tick",
+      "percent": "%",
+      "points": "points"
+    },
+    "stat": {
+      "growth": "Radius gain per tick.",
+      "maxRadius": "Size limit of the button.",
+      "reliability": "Fire chance when the button is at full size.",
+      "doomsdayChance": "Chance of one automatic press after death (dead hand).",
+      "aiAggression": "Own fire chance in percent that satisfies the computer player.",
+      "aiDefence": "Enemy fire chance in percent that makes the computer player press at once."
+    },
+    "field": {
+      "rules": {
+        "tickMs": "Length of one tick. The other times of the rules count in ticks.",
+        "fireExponent": "Exponent of the size part in the fire test. A higher value makes a small button fire less often.",
+        "minRadius": "Start size of each button, at the match start and after a malfunction.",
+        "pressDelayTicks": "Ticks between a press and its result.",
+        "malfunctionCooldown": "Ticks that a button stays dead after a malfunction.",
+        "aiThinkTicks": "Ticks between two decisions of the computer player.",
+        "aiJitter": "Part by which the target of the computer player changes, up or down.",
+        "aiMaxTarget": "The target of the computer player stays below this part of its best possible chance.",
+        "defaultStats": "These stats fill the missing stats of a leader.",
+        "stages": "Start of each growth stage, as a part of the way from the start size to the full size."
+      },
+      "challenger": {
+        "order": "The tyrants of a run, in the order of the fights.",
+        "startStats": "Stats of the challenger before the first fight.",
+        "startPoints": "Points before the first fight.",
+        "pointsPerWin": "Points after each win.",
+        "gainPerPoint": {
+          "growth": "Growth that one point adds.",
+          "maxRadius": "Max size that one point adds.",
+          "reliability": "Reliability that one point adds.",
+          "doomsdayChance": "Dead hand chance that one point adds."
+        },
+        "limits": {
+          "reliability": "The reliability stops at this value.",
+          "doomsdayChance": "The dead hand chance stops at this value."
+        },
+        "botAggression": "Own fire chance in percent that satisfies the bot of tools/play.mjs.",
+        "botDefence": "Enemy fire chance in percent that makes the bot of tools/play.mjs press."
+      }
+    }
   }
 }

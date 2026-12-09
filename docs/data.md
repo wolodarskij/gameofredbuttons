@@ -35,6 +35,18 @@ The leaders: `id`, `image`, `country`, `stats` (`growth`, `maxRadius`, `reliabil
 | `limits` | Reliability and dead hand stop at 1. |
 | `botAggression`, `botDefence` | The computer player that plays the challenger in `tools/play.mjs`. |
 
+## `data/editor.json`
+
+The fields of the rules editor (`src/editor/rulesEditor.js`). No text.
+
+| Key | Function |
+| --- | --- |
+| `stats` | One entry for each leader stat: `type` (`number` or `int`), `min`, `max`, `step`, `unit`. |
+| `files.rules`, `files.challenger` | The fields of the file, in their order: `path` (a dot path), `type`, and for a number `min`, `max`, `step`, `unit`. |
+
+The types `stats` (a group of stats), `stages` (the starts of the growth stages) and `order` (the order of the
+tyrants) have their own fields. A missing `unit` shows no unit. The unit names are `editor.unit.<unit>` in `strings.json`.
+
 ## `data/strings.json`
 
 All user-visible text. New keys of The Challenger:
@@ -45,3 +57,5 @@ All user-visible text. New keys of The Challenger:
 - `ui.game.you`, `ui.game.player`, `ui.game.cooldown`, `ui.game.hint.challenger`.
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
 - `players.challenger`: name, description, malfunction and success reasons of the challenger.
+- `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the
+  descriptions of the values in the rules editor.

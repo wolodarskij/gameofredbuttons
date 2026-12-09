@@ -36,6 +36,13 @@ npx serve -l 8000
 
 The file `.claude/launch.json` has the same server for the Claude preview tool.
 
+## Editors
+
+`editor.html` edits the texts (`data/strings.json`) and the gameplay rules (`data/rules.json`, the stats in
+`data/players.json`, `data/challenger.json`). Only the editor server can save: start `editor.bat`, or run
+`python tools/editor_server.py` and open `http://127.0.0.1:8000/editor.html`. The editor server also serves the game.
+Play-test in the editors opens the game with the saved files.
+
 Tests and headless runs of the core use Node.js:
 
 ```bash
@@ -74,6 +81,10 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `src/view/hud.js` | `Hud`: the brass plates during a fight. |
 | `src/view/look.js` | Visual constants: colors, sizes, positions, animation times. |
 | `src/main.js` | Entry point. Loads the JSON files and makes the `App`. |
+| `editor.html`, `editor.bat` | The editors of the texts and the rules. `editor.bat` starts the editor server and opens the page. |
+| `src/editor/` | The editors: `main.js` (page), `store.js` (a data file and its save), `textEditor.js`, `checks.js`, `rulesEditor.js`. |
+| `data/editor.json` | The fields of the rules editor: type, range, step, unit. |
+| `tools/editor_server.py` | Serves the game and the editors, and writes the data files that the editors save. |
 | `tools/` | `test.mjs` tests the core. `play.mjs` plays headless runs with bots. |
 | `3dpart/three/` | three.js 0.187.0 (`three.module.js`, `three.core.js`, `RoomEnvironment`). Do not change. |
 | `svg/`, `img/`, `font/` | Pictures and the Strangelove font. |
