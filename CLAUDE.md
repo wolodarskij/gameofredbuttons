@@ -83,18 +83,18 @@ All numbers are in `js/constants.js`.
 
 - Button radius: `LAYOUT.BUTTON_MIN_RADIUS` (10) to the player `maxRadius` (default 200).
 - Tick: `RULES.TICK_MS` (100 ms). All animation times are multiples of the tick.
-- Fire test: `Math.random() < reliability * (radius / maxRadius) ^ RULES.FIRE_EXPONENT (1.5)`.
+- Fire test: `Math.random() < reliability * (radius / maxRadius) ^ RULES.FIRE_EXPONENT (2.2)`.
   A button at full size fires with the reliability of the player. A button at the start size fires in
-  about one press of 100. Thus a person must let the button grow.
-- A button needs about five minutes to grow from the start size to its maximum.
-- After a malfunction, the button is dead for `RULES.MALFUNCTION_COOLDOWN` (50) ticks, then it starts again from the start size.
+  about one press of 500. Thus a person must let the button grow.
+- A button needs about two minutes to grow from the start size to its maximum.
+- After a malfunction, the button is dead for `RULES.MALFUNCTION_COOLDOWN` (45) ticks, then it starts again from the start size.
 - The computer player thinks each `RULES.AI_THINK_TICKS` (10) ticks. It presses when its own fire chance is
   more than its target, or when the enemy fire chance is more than its panic value.
   `RULES.AI_JITTER` changes the target a little each time. `RULES.AI_MAX_TARGET` keeps the target below the
   best possible chance, thus a computer player always presses at some time.
 - Per-player stats come from `data/players.json`. `DEFAULT_STATS` in `constants.js` fills missing values.
   - `growth`: radius gain per tick. `maxRadius`: size limit.
-  - `reliability`: the fire chance when the button is at full size. Russia has 0.40.
+  - `reliability`: the fire chance when the button is at full size. Russia has 0.45.
   - `doomsdayChance`: chance of one automatic press after death.
   - `aiAggression`: the fire chance in percent that satisfies the computer player.
     `aiDefence`: the enemy fire chance in percent that makes the computer player press immediately.

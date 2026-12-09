@@ -4,12 +4,12 @@
     "image": "svg/trump.svg",
     "country": "US",
     "stats": {
-      "growth": 0.065,
+      "growth": 0.185,
       "maxRadius": 200,
       "reliability": 0.85,
       "doomsdayChance": 0.3,
-      "aiAggression": 45,
-      "aiDefence": 50
+      "aiAggression": 62,
+      "aiDefence": 64
     }
   },
   {
@@ -17,12 +17,12 @@
     "image": "svg/kim.svg",
     "country": "KP",
     "stats": {
-      "growth": 0.035,
+      "growth": 0.098,
       "maxRadius": 120,
       "reliability": 0.65,
       "doomsdayChance": 0.7,
-      "aiAggression": 40,
-      "aiDefence": 45
+      "aiAggression": 46,
+      "aiDefence": 54
     }
   },
   {
@@ -30,12 +30,12 @@
     "image": "svg/putin.svg",
     "country": "RU",
     "stats": {
-      "growth": 0.04,
+      "growth": 0.135,
       "maxRadius": 120,
-      "reliability": 0.4,
+      "reliability": 0.45,
       "doomsdayChance": 0.5,
-      "aiAggression": 25,
-      "aiDefence": 55
+      "aiAggression": 32,
+      "aiDefence": 56
     }
   },
   {
@@ -43,12 +43,12 @@
     "image": "svg/agi.svg",
     "country": "AI",
     "stats": {
-      "growth": 0.075,
+      "growth": 0.205,
       "maxRadius": 200,
       "reliability": 0.95,
       "doomsdayChance": 1,
-      "aiAggression": 55,
-      "aiDefence": 65
+      "aiAggression": 70,
+      "aiDefence": 70
     }
   }
 ]

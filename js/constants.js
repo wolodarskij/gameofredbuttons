@@ -113,30 +113,30 @@ const RULES = {
     TICK_MS: 100,
     // The fire chance is reliability * (radius / maxRadius) to this power.
     // A value above 1 makes a small button almost useless.
-    FIRE_EXPONENT: 1.5,
+    FIRE_EXPONENT: 2.2,
     AI_THINK_TICKS: 10,
     // Ticks between a malfunction and the start of the new button.
-    MALFUNCTION_COOLDOWN: 50,
+    MALFUNCTION_COOLDOWN: 45,
     // Ticks that the malfunction text stays on the label.
     MALFUNCTION_TEXT: 30,
     // Changes the target of the computer player by this part, up or down.
     AI_JITTER: 0.3,
     // The target of the computer player stays below this part of its best possible chance.
-    AI_MAX_TARGET: 0.85
+    AI_MAX_TARGET: 0.9
 };
 
 // Per-player stats. data/players.json can override each value.
 // growth: radius gain per tick. maxRadius: button size limit.
-// reliability: multiplies sqrt(radius) in the fire test (1.0 = normal).
+// reliability: fire chance when the button is at full size.
 // doomsdayChance: chance of one automatic press after death.
-// aiAggression / aiDefence: thresholds for the computer player.
+// aiAggression / aiDefence: fire chance thresholds in percent for the computer player.
 const DEFAULT_STATS = {
-    growth: 1,
+    growth: 0.18,
     maxRadius: 200,
-    reliability: 1.0,
+    reliability: 0.85,
     doomsdayChance: 0.5,
-    aiAggression: 6,
-    aiDefence: 9
+    aiAggression: 60,
+    aiDefence: 65
 };
 
 const DATA = {
