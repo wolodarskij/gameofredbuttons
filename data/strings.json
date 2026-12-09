@@ -3,7 +3,7 @@
     "title": "Game of Red Buttons",
     "menu": {
       "challenger": "The Challenger",
-      "challengerNote": "You against every tyrant, one after the other.",
+      "challengerNote": "You lead a young nuclear country against every tyrant, one after the other.",
       "twoPlayers": "Two Players",
       "twoPlayersNote": "Split screen. Two leaders, one table.",
       "aiMatch": "AI Match",
@@ -24,7 +24,7 @@
     },
     "help": {
       "title": "Operating manual",
-      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nThe Challenger: beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
+      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nThe Challenger: you lead a young nuclear country. You are none of the tyrants. Beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
     },
     "game": {
       "buttonWorks": "Button works good!",
@@ -72,7 +72,7 @@
     "challenger": {
       "requisition": "Requisition form",
       "pointsLeft": "Points left",
-      "intro": "Your button is cheap. Improve it before you sit down at the table.",
+      "intro": "Your young nuclear country has one cheap button. Improve it before you sit down at the table.",
       "afterWin": "{name} is finished. The ministry sends {points} more points.",
       "ladder": "The tyrants",
       "next": "Next",
@@ -262,7 +262,7 @@
     },
     "challenger": {
       "name": "The Challenger",
-      "description": "Nobody voted for this button.\nIt came from the lowest bidder.\nIt gets better with requisitions.",
+      "description": "The leader of a young nuclear country.\nNobody voted for this button.\nIt came from the lowest bidder.\nIt gets better with requisitions.",
       "quotes": [],
       "malfunctionReasons": [
         "the button came from the lowest bidder",

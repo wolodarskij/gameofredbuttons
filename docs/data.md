@@ -62,5 +62,7 @@ All user-visible text. New keys of The Challenger:
 - `ui.pause.*`: the pause card. `ui.sound.*`: the sound button.
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
 - `players.challenger`: name, description, malfunction and success reasons of the challenger.
+  The challenger is the leader of a young nuclear country and none of the four tyrants of `data/players.json`.
+  `players.challenger.description`, `ui.challenger.intro`, `ui.menu.challengerNote` and the help text `ui.help.text` say this to the player.
 - `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the
   descriptions of the values in the rules editor.
