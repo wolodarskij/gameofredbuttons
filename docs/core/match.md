@@ -35,12 +35,13 @@ One match of two sides. The view calls `step()` once per tick and `press(index)`
 | `fired` | `side`, `radius`, `doomsday` | The press fired. |
 | `killed` | `side` | The side died. |
 | `deadHand` | `side` | The dead hand of the side presses. |
-| `doomsday` | `side`, `fired: false` | The dead hand did not press or did not fire. |
+| `doomsday` | `side`, `pressed`, `fired: false` | The dead hand did not press (`pressed` false), or pressed and did not fire. |
 | `end` | `winner` | The match ended. `winner` is a side index or null for a draw. |
 
 ## Log
 
 `log` holds `start`, `press`, `doomsday` and `end` entries with `time` in milliseconds. `buildStory()` reads it.
+A `doomsday` entry holds `pressed` and `fired`: no press, a press that did not fire, or a press that fired.
 
 ## Uses
 

@@ -1,8 +1,9 @@
-// Textures drawn on a canvas: hazard stripes, glow, brass plates, the wall map and the leader faces.
-// The caller owns each texture and disposes of it.
+// Textures drawn on a canvas: hazard stripes, glow, the brass plate, the table felt, the wall map,
+// the blast cloud and the photo cards of the leaders. The caller owns each texture and disposes of it.
+// The photo cards are the exception: faceTexture() keeps them for the whole session.
 
 import * as THREE from "three";
-import { COLOR, FONT, TEXTURE } from "./look.js";
+import { COLOR, FONT, ROOM, TEXTURE } from "./look.js";
 
 function canvas(width, height) {
     const element = document.createElement("canvas");
@@ -56,41 +57,74 @@ export function glowTexture() {
     return toTexture(element);
 }
 
-// Engraved text on a plate. lines: array of strings. light: brass background, else paper.
-export function plateTexture(lines, brass) {
+// Engraved text on a brass plate. lines: array of strings.
+export function plateTexture(lines) {
     const element = canvas(TEXTURE.PLAQUE_W, TEXTURE.PLAQUE_H);
     const g = element.getContext("2d");
-    if (brass) {
-        const gradient = g.createLinearGradient(0, 0, element.width, element.height);
-        gradient.addColorStop(0, "#d9b45a");
-        gradient.addColorStop(0.5, "#a77d2c");
-        gradient.addColorStop(1, "#d2a94e");
-        g.fillStyle = gradient;
-    } else {
-        g.fillStyle = COLOR.PAPER;
-    }
+    const gradient = g.createLinearGradient(0, 0, element.width, element.height);
+    gradient.addColorStop(0, COLOR.BRASS_LIGHT);
+    gradient.addColorStop(0.5, COLOR.BRASS_MID);
+    gradient.addColorStop(1, COLOR.BRASS_LIGHT);
+    g.fillStyle = gradient;
     g.fillRect(0, 0, element.width, element.height);
-    g.strokeStyle = brass ? "rgba(60,40,10,0.7)" : COLOR.INK;
+    g.strokeStyle = COLOR.BRASS_EDGE;
     g.lineWidth = 6;
     g.strokeRect(10, 10, element.width - 20, element.height - 20);
 
-    g.fillStyle = brass ? COLOR.PLAQUE_TEXT : COLOR.INK;
+    g.fillStyle = COLOR.PLAQUE_TEXT;
     g.textAlign = "center";
     g.textBaseline = "middle";
     const lineHeight = (element.height - 40) / lines.length;
-    const fontSize = Math.min(64, lineHeight * 0.8);
-    g.font = "bold " + fontSize + "px " + FONT.DISPLAY + ", " + FONT.TYPE;
+    const fontSize = Math.min(78, lineHeight * 0.86);
+    g.font = fontSize + "px " + FONT.DISPLAY + ", " + FONT.TYPE;
+    // The display face has thin strokes. An outline in the text color makes them heavy enough for a plate.
+    g.strokeStyle = COLOR.PLAQUE_TEXT;
+    g.lineWidth = 3;
     lines.forEach((line, i) => {
-        g.fillText(line.toUpperCase(), element.width / 2, 20 + lineHeight * (i + 0.5), element.width - 50);
+        const y = 20 + lineHeight * (i + 0.5);
+        g.strokeText(line.toUpperCase(), element.width / 2, y, element.width - 50);
+        g.fillText(line.toUpperCase(), element.width / 2, y, element.width - 50);
     });
     return toTexture(element);
 }
 
-// The situation map on the back wall: a grid, coast lines of no real place, and red blips.
+// The felt of the table top: a border line, a center line, and two circles at the place of each button.
+// The texture covers the whole top. Its v axis runs along the table.
+export function feltTexture() {
+    const element = canvas(TEXTURE.FELT_W, TEXTURE.FELT_H);
+    const g = element.getContext("2d");
+    const w = element.width;
+    const h = element.height;
+    g.fillStyle = COLOR.FELT_BASE;
+    g.fillRect(0, 0, w, h);
+    g.strokeStyle = COLOR.FELT_LINE;
+    g.lineWidth = 4;
+    const inset = w * 0.05;
+    g.strokeRect(inset, inset * (h / w) * (ROOM.TABLE_WIDTH / ROOM.TABLE_LENGTH), w - inset * 2,
+        h - inset * 2 * (h / w) * (ROOM.TABLE_WIDTH / ROOM.TABLE_LENGTH));
+    g.beginPath();
+    g.moveTo(inset, h / 2);
+    g.lineTo(w - inset, h / 2);
+    g.stroke();
+    // The canvas is stretched over the table. The two radii make the circle round on the table.
+    const perMeterX = w / ROOM.TABLE_WIDTH;
+    const perMeterY = h / ROOM.TABLE_LENGTH;
+    for (const end of [-1, 1]) {
+        const cy = h / 2 + end * ROOM.BUTTON_Z * perMeterY;
+        for (const radius of [0.4, 0.45]) {
+            g.beginPath();
+            g.ellipse(w / 2, cy, radius * perMeterX, radius * perMeterY, 0, 0, Math.PI * 2);
+            g.stroke();
+        }
+    }
+    return toTexture(element);
+}
+
+// The situation map on the back wall: a grid and coast lines of no real place.
 export function mapTexture(random) {
     const element = canvas(TEXTURE.MAP_W, TEXTURE.MAP_H);
     const g = element.getContext("2d");
-    g.fillStyle = "#0d1311";
+    g.fillStyle = COLOR.MAP_BACK;
     g.fillRect(0, 0, element.width, element.height);
     g.strokeStyle = COLOR.MAP_LINE;
     g.lineWidth = 1;
@@ -107,7 +141,7 @@ export function mapTexture(random) {
         g.stroke();
     }
     // Land masses: closed wobbly shapes.
-    g.strokeStyle = "#6f9a80";
+    g.strokeStyle = COLOR.MAP_COAST;
     g.lineWidth = 3;
     for (let i = 0; i < 6; i++) {
         const cx = (0.1 + 0.8 * random()) * element.width;
@@ -136,21 +170,68 @@ export function blipPositions(random, count) {
     return result;
 }
 
+// Light and dark patches for the cloud of a blast. The texture tiles in both directions.
+// random: a function that gives numbers from 0 to 1.
+export function cloudTexture(random) {
+    const size = TEXTURE.CLOUD;
+    const element = canvas(size, size);
+    const g = element.getContext("2d");
+    g.fillStyle = "#a8a8a8";
+    g.fillRect(0, 0, size, size);
+    for (let i = 0; i < 220; i++) {
+        const x = random() * size;
+        const y = random() * size;
+        const r = (0.03 + 0.07 * random()) * size;
+        const light = random() > 0.5;
+        // Each patch is drawn nine times, so that it continues across the edges.
+        for (const dx of [-size, 0, size]) {
+            for (const dy of [-size, 0, size]) {
+                const gradient = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r);
+                gradient.addColorStop(0, light ? "rgba(255,255,255,0.4)" : "rgba(0,0,0,0.3)");
+                gradient.addColorStop(1, light ? "rgba(255,255,255,0)" : "rgba(0,0,0,0)");
+                g.fillStyle = gradient;
+                g.fillRect(x + dx - r, y + dy - r, r * 2, r * 2);
+            }
+        }
+    }
+    const texture = toTexture(element);
+    texture.wrapS = THREE.RepeatWrapping;
+    texture.wrapT = THREE.RepeatWrapping;
+    return texture;
+}
+
 const faceCache = new Map();
 
-// Loads an SVG face into a square texture with a transparent background.
-export function faceTexture(url) {
-    if (faceCache.has(url)) return faceCache.get(url);
-    const element = canvas(TEXTURE.FACE, TEXTURE.FACE);
+// The photo card of a leader: the SVG picture on light paper, and the name below it.
+// The leader choice shows the same picture on the same paper.
+export function faceTexture(url, name) {
+    const key = url + "|" + name;
+    if (faceCache.has(key)) return faceCache.get(key);
+    const w = TEXTURE.FACE_W;
+    const h = TEXTURE.FACE_H;
+    const element = canvas(w, h);
     const texture = toTexture(element);
+    const g = element.getContext("2d");
+    const card = () => {
+        g.fillStyle = COLOR.PHOTO;
+        g.fillRect(0, 0, w, h);
+        g.strokeStyle = COLOR.INK;
+        g.lineWidth = 10;
+        g.strokeRect(5, 5, w - 10, h - 10);
+        g.fillStyle = COLOR.INK;
+        g.textAlign = "center";
+        g.textBaseline = "middle";
+        g.font = "bold 50px " + FONT.TYPE;
+        g.fillText(name.toUpperCase(), w / 2, (w + h) / 2 - 8, w - 50);
+    };
+    card();
     const image = new Image();
     image.onload = () => {
-        const g = element.getContext("2d");
-        g.clearRect(0, 0, element.width, element.height);
-        g.drawImage(image, 0, 0, element.width, element.height);
+        const inset = w * 0.07;
+        g.drawImage(image, inset, inset, w - inset * 2, w - inset * 2);
         texture.needsUpdate = true;
     };
     image.src = url;
-    faceCache.set(url, texture);
+    faceCache.set(key, texture);
     return texture;
 }

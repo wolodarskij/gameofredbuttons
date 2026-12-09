@@ -23,6 +23,8 @@ The game is a three.js browser game with vanilla JavaScript ES modules. `index.h
 | `docs/view/warRoom.md` | `src/view/warRoom.js`: the room, the table and the lights |
 | `docs/view/screens.md` | `src/view/screens.js`: the overlay screens |
 | `docs/view/hud.md` | `src/view/hud.js`: the display during a fight |
+| `docs/view/sound.md` | `src/view/sound.js`: the sound effects |
+| `docs/view/controls.md` | `src/view/controls.js`: the Pause and Sound buttons |
 | `docs/view/textures.md` | `src/view/textures.js`: canvas textures |
 | `docs/view/support.md` | `src/view/look.js`, `src/view/strings.js`, `src/view/dom.js` |
 | `docs/editor/editor.md` | `editor.html`, `src/editor/main.js`, `style/editor.css`, `editor.bat`: the editors |

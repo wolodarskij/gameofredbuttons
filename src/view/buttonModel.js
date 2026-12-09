@@ -1,6 +1,7 @@
 // The 3D red button on the table. It shows its growth in stages:
 // 0 Toy: a bare cap on a plinth. 1 Armed: a hazard collar. 2 Hot: amber warning lamps that blink.
 // 3 Guarded: a steel guard. 4 Glowing: a red halo and a red light. 5 Much bigger: sparks and a brass plate.
+// A malfunction shakes the button and gives a puff of smoke. A shot gives a white ring.
 // The model is built at radius 1 and scaled to the size of the button.
 
 import * as THREE from "three";
@@ -31,8 +32,8 @@ export class ButtonModel {
         this.root.add(this.scaler);
         this.disposables = [];
 
-        this.radius = 10;
-        this.targetRadius = 10;
+        this.radius = BUTTON.START_RADIUS;
+        this.targetRadius = BUTTON.START_RADIUS;
         this.part = 0;
         this.chance = 0;
         this.stage = 0;
@@ -43,6 +44,7 @@ export class ButtonModel {
         this.pressT = 0;
         this.shakeT = 0;
         this.flashT = -1;
+        this.puffT = -1;
         this.popT = 1;
         this.time = 0;
         this.size = this.scaleFor(this.radius);
@@ -126,23 +128,37 @@ export class ButtonModel {
 
         // Stage 5: sparks and a brass plate.
         this.buildSparks();
-        this.plaqueTexture = this.track(plateTexture(plaqueLines, true));
-        const plaqueMaterial = this.track(new THREE.MeshStandardMaterial({ map: this.plaqueTexture, metalness: 0.7, roughness: 0.35 }));
-        // The plate stands on two posts behind the button and faces the owner.
+        this.plaqueTexture = this.track(plateTexture(plaqueLines));
+        const plaqueMaterial = this.track(new THREE.MeshStandardMaterial({ map: this.plaqueTexture, metalness: 0.6, roughness: 0.4 }));
+        // The plate is a tent of two faces on the far side of the button. The owner reads one face,
+        // the other side of the table reads the other face. The tent is low and hides nothing.
         this.plaque = new THREE.Group();
-        const plate = new THREE.Mesh(this.track(new THREE.BoxGeometry(2.4, 0.9, 0.06)), [metal, metal, metal, metal, plaqueMaterial, metal]);
-        plate.position.y = BUTTON.PLAQUE_Y;
-        plate.rotation.x = -0.15;
-        plate.castShadow = true;
-        this.plaque.add(plate);
-        const plaquePost = this.track(new THREE.CylinderGeometry(0.035, 0.035, BUTTON.PLAQUE_Y, 8));
-        for (const x of [-0.9, 0.9]) {
-            const post = new THREE.Mesh(plaquePost, metal);
-            post.position.set(x, BUTTON.PLAQUE_Y / 2, 0.05);
-            this.plaque.add(post);
+        const faceGeometry = this.track(new THREE.BoxGeometry(BUTTON.PLAQUE_WIDTH, BUTTON.PLAQUE_HEIGHT, 0.04));
+        const rise = BUTTON.PLAQUE_HEIGHT * Math.cos(BUTTON.PLAQUE_LEAN) / 2;
+        const spread = BUTTON.PLAQUE_HEIGHT * Math.sin(BUTTON.PLAQUE_LEAN) / 2;
+        for (const end of [1, -1]) {
+            const face = new THREE.Mesh(faceGeometry, end > 0
+                ? [metal, metal, metal, metal, plaqueMaterial, metal]
+                : [metal, metal, metal, metal, metal, plaqueMaterial]);
+            face.position.set(0, rise, end * spread);
+            face.rotation.x = -end * BUTTON.PLAQUE_LEAN;
+            face.castShadow = true;
+            this.plaque.add(face);
         }
-        this.plaque.position.z = -BUTTON.PLAQUE_BACK;
+        this.plaque.position.z = -BUTTON.PLAQUE_FAR;
         this.scaler.add(this.plaque);
+
+        // The smoke of a malfunction.
+        this.puffMaterial = this.track(new THREE.SpriteMaterial({ map: this.glow, color: COLOR.PUFF, transparent: true, opacity: 0, depthWrite: false }));
+        this.puffs = [];
+        for (let i = 0; i < BUTTON.PUFFS; i++) {
+            const puff = new THREE.Sprite(this.puffMaterial);
+            puff.visible = false;
+            puff.userData.drift = (i - (BUTTON.PUFFS - 1) / 2) * 0.07;
+            puff.userData.delay = i * 0.12;
+            this.root.add(puff);
+            this.puffs.push(puff);
+        }
 
         // White ring of the shot.
         this.flashMaterial = this.track(new THREE.MeshBasicMaterial({ color: COLOR.FLASH, transparent: true, opacity: 0, depthWrite: false }));
@@ -201,6 +217,7 @@ export class ButtonModel {
 
     malfunction() {
         this.shakeT = BUTTON.SHAKE_TIME;
+        this.puffT = 0;
         this.dead = true;
     }
 
@@ -253,6 +270,7 @@ export class ButtonModel {
 
         this.updateStages(dt, pulse);
         this.updateFlash(dt);
+        this.updatePuffs(dt);
     }
 
     updateStages(dt, pulse) {
@@ -325,6 +343,28 @@ export class ButtonModel {
         }
         this.flashRing.scale.setScalar(Math.max(this.size, BUTTON.HIT_MIN) * (1 + this.flashT * 3));
         this.flashMaterial.opacity = 1 - this.flashT;
+    }
+
+    // The smoke rises from the button, grows and goes away.
+    updatePuffs(dt) {
+        if (this.puffT < 0) return;
+        this.puffT += dt / BUTTON.PUFF_TIME;
+        if (this.puffT >= 1 + this.puffs[this.puffs.length - 1].userData.delay) {
+            this.puffT = -1;
+            for (const puff of this.puffs) puff.visible = false;
+            return;
+        }
+        const base = Math.max(this.size, BUTTON.HIT_MIN);
+        let opacity = 0;
+        for (const puff of this.puffs) {
+            const k = this.puffT - puff.userData.delay;
+            puff.visible = k > 0 && k < 1;
+            if (!puff.visible) continue;
+            puff.position.set(puff.userData.drift * (1 + k * 2), base * 0.5 + BUTTON.PUFF_RISE * k, 0);
+            puff.scale.setScalar(BUTTON.PUFF_SIZE * (0.6 + 1.8 * k) + base);
+            opacity = Math.max(opacity, 0.75 * (1 - k));
+        }
+        this.puffMaterial.opacity = opacity;
     }
 
     dispose() {

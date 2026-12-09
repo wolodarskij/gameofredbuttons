@@ -2,9 +2,20 @@
 
 ## `src/view/look.js`
 
-The visual constants: `COLOR`, `FONT`, `ROOM` (table and room in meters), `CAMERA` (seat camera, menu orbit,
-shake), `BUTTON` (scale, parts, animation times), `LEADER`, `BLAST`, `TIMING` (milliseconds) and `TEXTURE` sizes.
-Used by all view modules.
+The visual constants. Used by all view modules.
+
+| Constant | Content |
+| --- | --- |
+| `COLOR` | The colors of the scene and of the canvas textures. |
+| `FONT` | The faces of the canvas textures. |
+| `ROOM` | Table, button places, leader places, lamp, walls and maps, in meters. |
+| `CAMERA` | Seat camera, menu orbit, the place of the camera of a dead side, shake, pixel ratio limit. |
+| `BUTTON` | Scale, parts, brass plate, smoke, animation times. |
+| `DEMO` | The demo button of the menu. |
+| `LEADER` | Chair, body, arms, photo card, movements. |
+| `BLAST` | Time, sizes, number of cloud balls and embers, light. |
+| `TIMING` | Milliseconds: end screen delay, focus delay, status text, tick limit per frame. |
+| `TEXTURE` | The sizes of the canvas textures. |
 
 ## `src/view/strings.js`
 
@@ -12,7 +23,7 @@ Used by all view modules.
 - `lookup(key)`: the raw value of a dot key. A missing key gives a console warning and returns the key.
 - `t(key, params)`: the text of a key with `{placeholders}` filled.
 
-Used by `src/main.js`, `app.js`, `matchView.js`, `screens.js`, `hud.js`.
+Used by `src/main.js`, `app.js`, `matchView.js`, `screens.js`, `hud.js`, `controls.js`.
 
 ## `src/view/dom.js`
 
@@ -20,4 +31,4 @@ Used by `src/main.js`, `app.js`, `matchView.js`, `screens.js`, `hud.js`.
 - `action(className, text, onClick)`: makes a `<button>`.
 - `lines(className, text)`: one paragraph for each line of a text.
 
-Used by `screens.js` and `hud.js`.
+Used by `screens.js`, `hud.js` and `controls.js`.

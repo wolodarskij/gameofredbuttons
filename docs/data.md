@@ -7,13 +7,13 @@ The rule numbers of every mode.
 | Key | Value | Function |
 | --- | --- | --- |
 | `tickMs` | 100 | Milliseconds of one tick. |
-| `fireExponent` | 1.5 | Exponent of the size part in the fire test. |
+| `fireExponent` | 2.2 | Exponent of the size part in the fire test. |
 | `minRadius` | 10 | Start size of each button. |
 | `pressDelayTicks` | 1 | Ticks between a press and its result. |
-| `malfunctionCooldown` | 50 | Ticks that a button stays dead after a malfunction. |
+| `malfunctionCooldown` | 45 | Ticks that a button stays dead after a malfunction. |
 | `aiThinkTicks` | 10 | Ticks between two decisions of the computer player. |
 | `aiJitter` | 0.3 | Part by which the target of the computer player changes. |
-| `aiMaxTarget` | 0.85 | The target stays below this part of the best possible chance. |
+| `aiMaxTarget` | 0.9 | The target stays below this part of the best possible chance. |
 | `defaultStats` | object | Fills the missing stats of a leader. |
 | `stages` | `[0, 0.15, 0.3, 0.5, 0.7, 0.9]` | Start of each growth stage, as a part of the way to full size. |
 
@@ -28,10 +28,10 @@ The leaders: `id`, `image`, `country`, `stats` (`growth`, `maxRadius`, `reliabil
 | --- | --- |
 | `id` | `challenger`. The key of the text under `players.challenger`. |
 | `order` | The tyrants of a run: `kim`, `putin`, `trump`, `agi`. |
-| `startStats` | Growth 0.035, max size 120, reliability 0.40, dead hand 0.3. |
+| `startStats` | Growth 0.098, max size 120, reliability 0.40, dead hand 0.3. |
 | `startPoints` | 3 points before the first fight. |
 | `pointsPerWin` | 3 points after each win. |
-| `gainPerPoint` | +0.008 growth, +20 max size, +0.08 reliability, +0.15 dead hand. |
+| `gainPerPoint` | +0.0224 growth, +0.08 reliability, +0.15 dead hand. The max size takes no points. |
 | `limits` | Reliability and dead hand stop at 1. |
 | `botAggression`, `botDefence` | The computer player that plays the challenger in `tools/play.mjs`. |
 
@@ -55,6 +55,11 @@ All user-visible text. New keys of The Challenger:
 - `ui.help.title`, `ui.help.text`.
 - `ui.challenger.*`: the requisition form, the tyrant ladder, the results and the final victory.
 - `ui.game.you`, `ui.game.player`, `ui.game.cooldown`, `ui.game.hint.challenger`.
+- `ui.game.fireChanceNone` and `ui.game.state.*`: the display of a button that cannot fire.
+  `ui.game.playerWins`: the result title of Two Players.
+- `ui.stats.*`: the names of the stats on each screen. `ui.challenger.gain`: the gain of one point.
+- `ui.story.doomsdaySilent`: the story line of a dead hand that made no press.
+- `ui.pause.*`: the pause card. `ui.sound.*`: the sound button.
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
 - `players.challenger`: name, description, malfunction and success reasons of the challenger.
 - `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the

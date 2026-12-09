@@ -1,8 +1,8 @@
-// Connects one core Match to the 3D scene and the display.
+// Connects one core Match to the 3D scene, the display and the sound.
 // It drives the match with ticks, sends the presses, and shows the events.
 
 import * as THREE from "three";
-import { Match } from "../core/match.js";
+import { Match, BUTTON_PHASE } from "../core/match.js";
 import { buildStory } from "../core/story.js";
 import { ButtonModel } from "./buttonModel.js";
 import { LeaderModel } from "./leaderModel.js";
@@ -25,11 +25,15 @@ export class MatchView {
         this.onEnd = onEnd;
         this.rules = app.rules;
         this.accumulator = 0;
+        // The time of the fight in milliseconds. It stops while the fight pauses.
+        this.clock = 0;
         this.ended = false;
-        this.endTimer = null;
+        this.endAt = null;
+        this.story = null;
         this.blasts = [];
 
         this.match = new Match(this.rules, setup.sides.map((side) => ({ id: side.id, stats: side.stats, ai: side.ai })), app.streams);
+        this.stages = setup.sides.map(() => 0);
 
         const plaque = t("ui.plaque").split("\n");
         this.buttons = setup.sides.map((side, index) => {
@@ -51,9 +55,9 @@ export class MatchView {
         this.syncButtons();
     }
 
-    // The click targets of the sides that a person controls.
-    get hitTargets() {
-        return this.buttons.filter((button, index) => this.setup.sides[index].human).map((button) => button.hit);
+    // The click target of one side, or null when no person controls that side.
+    hitTarget(index) {
+        return this.setup.sides[index].human ? this.buttons[index].hit : null;
     }
 
     canPress(index) {
@@ -66,7 +70,8 @@ export class MatchView {
         this.handle(this.match.drain());
     }
 
-    update(dt, now) {
+    update(dt) {
+        this.clock += dt * 1000;
         this.accumulator += dt * 1000;
         let ticks = 0;
         while (this.accumulator >= this.rules.tickMs && ticks < TIMING.MAX_TICKS_PER_FRAME) {
@@ -81,35 +86,55 @@ export class MatchView {
         for (const leader of this.leaders) if (leader) leader.update(dt);
         for (const blast of this.blasts) blast.update(dt);
         this.blasts = this.blasts.filter((blast) => !blast.done);
-        this.hud.update(this.match, this.rules, now);
+        this.hud.update(this.match, this.rules, this.clock);
+
+        // The blasts start at the end of the match. The end screen comes after them.
+        if (this.endAt !== null && this.clock >= this.endAt) {
+            this.endAt = null;
+            this.hud.hide();
+            this.onEnd({ winner: this.match.winner, story: this.story, sides: this.setup.sides });
+        }
     }
 
     syncButtons() {
         this.match.sides.forEach((side, index) => {
-            this.buttons[index].setState(side.radius, this.match.sizePart(index), this.match.fireChance(index), this.match.stage(index));
+            const stage = this.match.stage(index);
+            this.buttons[index].setState(side.radius, this.match.sizePart(index), this.match.fireChance(index), stage);
+            if (side.phase !== BUTTON_PHASE.GROWING) return;
+            if (stage > this.stages[index]) this.app.sound.stage(index, stage);
+            this.stages[index] = stage;
         });
     }
 
     handle(events) {
-        const now = performance.now();
+        const sound = this.app.sound;
         for (const event of events) {
             const button = this.buttons[event.side];
+            const leader = this.leaders[event.side];
             switch (event.type) {
                 case "press":
                     button.press();
-                    if (event.forced) this.hud.status(event.side, t("ui.story.tags.doomsday"), "alarm", now + TIMING.STATUS_TEXT);
+                    sound.press(event.side);
+                    if (leader && !event.forced) leader.press();
+                    if (event.forced) this.hud.status(event.side, t("ui.story.tags.doomsday"), "alarm", this.clock + TIMING.STATUS_TEXT);
                     break;
                 case "malfunction":
                     button.malfunction();
-                    this.hud.status(event.side, t("ui.game.buttonTooSmall"), "bad", now + TIMING.STATUS_TEXT);
+                    sound.malfunction(event.side);
+                    if (leader) leader.flinch();
+                    this.stages[event.side] = 0;
+                    this.hud.status(event.side, t("ui.game.buttonTooSmall"), "bad", this.clock + TIMING.STATUS_TEXT);
                     break;
                 case "restart":
                     button.restart();
                     break;
+                case "deadHand":
+                    sound.alarm(event.side);
+                    break;
                 case "fired":
                     button.fired();
                     this.app.flashScreen();
-                    if (!event.doomsday) this.hud.status(event.side, t("ui.game.buttonWorks"), "good", now + TIMING.STATUS_TEXT * 10);
+                    if (!event.doomsday) this.hud.status(event.side, t("ui.game.buttonWorks"), "good", this.clock + TIMING.STATUS_TEXT * 10);
                     break;
                 case "killed":
                     this.kill(event.side);
@@ -125,25 +150,23 @@ export class MatchView {
         this.buttons[index].remove();
         if (this.leaders[index]) this.leaders[index].die();
         const z = SIDE_Z[index] * ROOM.LEADER_Z;
-        this.blasts.push(new Blast(this.app.scene, z, this.app.glow, this.app.warRoom.blastLights[index]));
+        this.blasts.push(new Blast(this.app.scene, z, this.app.glow, this.app.cloud, this.app.warRoom.blastLights[index]));
+        this.app.sound.blast(index);
         this.app.shake();
+        this.app.blowBack(index);
     }
 
     finish() {
         if (this.ended) return;
         this.ended = true;
         this.hud.hideHint();
+        this.app.fightOver();
         const names = this.setup.sides.map((side) => ({ id: side.id, name: side.name }));
-        const story = buildStory(this.match.log, names, t, lookup, this.app.streams);
-        // The blasts start now. The end screen comes after them.
-        this.endTimer = setTimeout(() => {
-            this.endTimer = null;
-            this.onEnd({ winner: this.match.winner, story: story, sides: this.setup.sides });
-        }, TIMING.END_SCREEN_DELAY);
+        this.story = buildStory(this.match.log, names, t, lookup, this.app.streams);
+        this.endAt = this.clock + TIMING.END_SCREEN_DELAY;
     }
 
     dispose() {
-        if (this.endTimer) clearTimeout(this.endTimer);
         for (const button of this.buttons) button.dispose();
         for (const leader of this.leaders) if (leader) leader.dispose();
         for (const blast of this.blasts) blast.dispose();

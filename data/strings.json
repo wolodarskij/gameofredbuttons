@@ -18,14 +18,13 @@
       "replay": "Replay",
       "retry": "Fight again",
       "mainMenu": "Main menu",
-      "stats": "Max size {maxRadius} | Full size in {fullTime}\nFull size chance {reliability}% | Dead hand {doomsday}%",
       "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
       "stamp": "Top secret",
       "selected": "Selected"
     },
     "help": {
       "title": "Operating manual",
-      "text": "Your red button grows while you wait. It needs about five minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nIt turns your victory into mutually assured destruction.\n\nThe Challenger: beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2."
+      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nThe Challenger: beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
     },
     "game": {
       "buttonWorks": "Button works good!",
@@ -40,10 +39,16 @@
       "wins": "{name} wins",
       "you": "You",
       "cooldown": "Button dead. Restart in {seconds} s",
-      "player": "Player {n}"
+      "player": "Player {n}",
+      "fireChanceNone": "Fire chance --",
+      "state": {
+        "cooldown": "Dead",
+        "fired": "Fired",
+        "destroyed": "Destroyed"
+      },
+      "playerWins": "Player {n}: {name} wins"
     },
     "story": {
-      "line": "{time} [{tag}] {text}",
       "tags": {
         "start": "MATCH",
         "malfunction": "PRESS",
@@ -60,7 +65,8 @@
       "doomsdayFailed": "{name} | automatic press | NO EFFECT",
       "win": "{name} wins",
       "draw": "no winner | mutually assured destruction",
-      "genericSuccess": "the button worked"
+      "genericSuccess": "the button worked",
+      "doomsdaySilent": "{name} | no automatic press"
     },
     "subtitle": "The Challenger",
     "challenger": {
@@ -82,16 +88,15 @@
       "victoryText": "Every tyrant is finished. You are the only one left with a red button.\nThat makes you the new tyrant.",
       "upgrade": {
         "growth": "Growth",
-        "growthNote": "Size gain per tick",
-        "maxRadius": "Max size",
-        "maxRadiusNote": "Size limit of the button",
+        "growthNote": "Size gain per second",
         "reliability": "Reliability",
         "reliabilityNote": "Fire chance at full size",
         "doomsdayChance": "Dead hand",
         "doomsdayChanceNote": "Chance of one last press after death"
       },
       "add": "Add one point to {name}",
-      "remove": "Take back one point from {name}"
+      "remove": "Take back one point from {name}",
+      "gain": "+{value} per point"
     },
     "stages": [
       "Toy",
@@ -101,7 +106,24 @@
       "Glowing",
       "Much bigger"
     ],
-    "plaque": "Much bigger\nand more powerful"
+    "plaque": "Much bigger\nand more powerful",
+    "stats": {
+      "fullTime": "Full size in",
+      "maxRadius": "Max size",
+      "reliability": "Reliability",
+      "doomsday": "Dead hand",
+      "percent": "{value}%"
+    },
+    "pause": {
+      "button": "Pause (ESC)",
+      "title": "Fight paused",
+      "note": "The match stops while this card is open.",
+      "resume": "Continue"
+    },
+    "sound": {
+      "on": "Sound on (M)",
+      "off": "Sound off (M)"
+    }
   },
   "players": {
     "trump": {
@@ -232,7 +254,7 @@
         "the launch lost to the control group in an A/B test",
         "it flagged the request for human review"
       ],
-      "description": "Grows while you read this.\nNever malfunctions. Never forgets.\nAlways fires back.",
+      "description": "Grows while you read this.\nAlmost never malfunctions. Never forgets.\nAlways presses back.",
       "successReasons": [
         "the request was approved with high confidence",
         "the objective function is now satisfied"
@@ -354,7 +376,6 @@
         "pointsPerWin": "Points after each win.",
         "gainPerPoint": {
           "growth": "Growth that one point adds.",
-          "maxRadius": "Max size that one point adds.",
           "reliability": "Reliability that one point adds.",
           "doomsdayChance": "Dead hand chance that one point adds."
         },

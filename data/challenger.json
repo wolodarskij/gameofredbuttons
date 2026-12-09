@@ -2,7 +2,7 @@
     "id": "challenger",
     "order": ["kim", "putin", "trump", "agi"],
     "startStats": {
-        "growth": 0.035,
+        "growth": 0.098,
         "maxRadius": 120,
         "reliability": 0.40,
         "doomsdayChance": 0.3
@@ -10,8 +10,7 @@
     "startPoints": 3,
     "pointsPerWin": 3,
     "gainPerPoint": {
-        "growth": 0.008,
-        "maxRadius": 20,
+        "growth": 0.0224,
         "reliability": 0.08,
         "doomsdayChance": 0.15
     },

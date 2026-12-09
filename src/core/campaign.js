@@ -1,7 +1,9 @@
 // The run of The Challenger: the order of the tyrants, the points and the upgrades of the button.
 // config is the object of data/challenger.json.
 
-export const UPGRADE_STATS = ["growth", "maxRadius", "reliability", "doomsdayChance"];
+// The stats that a point can raise. The max size is not one of them: the fire chance comes from the
+// size as a part of the max size, so a larger max size only makes a button slower.
+export const UPGRADE_STATS = ["growth", "reliability", "doomsdayChance"];
 
 // A small tolerance for the sums of decimal gains.
 const EPSILON = 1e-9;
@@ -34,9 +36,9 @@ export class ChallengerRun {
         return this.config.startStats[stat] + level * this.config.gainPerPoint[stat];
     }
 
-    // The stats of the challenger's button with all upgrades.
+    // The stats of the challenger's button: the start stats with all upgrades.
     stats() {
-        const stats = {};
+        const stats = Object.assign({}, this.config.startStats);
         for (const stat of UPGRADE_STATS) stats[stat] = this.value(stat);
         return stats;
     }

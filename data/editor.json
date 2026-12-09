@@ -26,7 +26,6 @@
             { "path": "startPoints", "type": "int", "min": 0, "max": 50, "step": 1, "unit": "points" },
             { "path": "pointsPerWin", "type": "int", "min": 0, "max": 50, "step": 1, "unit": "points" },
             { "path": "gainPerPoint.growth", "type": "number", "min": 0, "max": 1, "step": 0.001, "unit": "sizePerTick" },
-            { "path": "gainPerPoint.maxRadius", "type": "number", "min": 0, "max": 100, "step": 1, "unit": "size" },
             { "path": "gainPerPoint.reliability", "type": "number", "min": 0, "max": 1, "step": 0.01 },
             { "path": "gainPerPoint.doomsdayChance", "type": "number", "min": 0, "max": 1, "step": 0.01 },
             { "path": "limits.reliability", "type": "number", "min": 0, "max": 1, "step": 0.01 },

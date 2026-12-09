@@ -4,24 +4,39 @@ Path: `src/view/matchView.js`
 
 ## Function
 
-Connects one core `Match` to the scene and the display.
+Connects one core `Match` to the scene, the display and the sound.
 
 - Makes the `Match`, two `ButtonModel` objects (side 0 at +z, side 1 at -z) and a `LeaderModel` for each side
   with a picture. The challenger has no picture: the camera sits in that place.
 - Puts each leader on its render layer `LEADER_LAYER[index]` (1 or 2).
-- `update(dt, now)`: adds the frame time and calls `match.step()` once per `tickMs`, at most
+- `clock`: the time of the fight in milliseconds. The `App` does not call `update()` during a pause, so the
+  clock, the match and all animations of the fight stop.
+- `update(dt)`: adds the frame time and calls `match.step()` once per `tickMs`, at most
   `TIMING.MAX_TICKS_PER_FRAME` per frame. Copies the radius, size part, fire chance and stage into the buttons.
-- `press(index)`: sends the press of a human side.
-- `handle(events)`: `press` sinks the cap, `malfunction` shakes the button and shows "Button too small!",
-  `restart` makes the button red again, `fired` shows the shot ring and the white screen flash,
-  `killed` starts a `Blast`, makes the leader fall and shakes the camera, `end` builds the story.
-- `onEnd({ winner, story, sides })` runs `TIMING.END_SCREEN_DELAY` after the end, so the blast shows first.
-- `dispose()`: disposes of the buttons, the leaders and the blasts.
+  A higher stage plays the stage sound.
+- `press(index)`: sends the press of a human side. `hitTarget(index)`: the click target of a human side, or null.
+
+## Events
+
+| Event | View |
+| --- | --- |
+| `press` | The cap sinks, the leader leans to the table, the press sound. A dead hand press shows "Dead hand" on the plate. |
+| `malfunction` | The button shakes and smokes, the leader shakes, "Button too small!", the malfunction sound. |
+| `restart` | The button is red again. |
+| `fired` | The shot ring and the white screen flash. |
+| `deadHand` | The alarm sound. |
+| `killed` | A `Blast`, the leader falls, the blast sound, the cameras shake, the camera of the dead side moves back. |
+| `end` | The story. The hint and the Pause button go away. |
+
+`onEnd({ winner, story, sides })` runs `TIMING.END_SCREEN_DELAY` of fight time after the end, so the blast shows
+first. The display hides at that moment.
+
+`dispose()`: disposes of the buttons, the leaders and the blasts.
 
 ## Uses
 
 `src/core/match.js`, `src/core/story.js`, `src/view/buttonModel.js`, `src/view/leaderModel.js`,
-`src/view/blast.js`, `src/view/hud.js`, `src/view/strings.js`.
+`src/view/blast.js`, `src/view/hud.js`, `src/view/sound.js` (through the `App`), `src/view/strings.js`.
 
 ## Used by
 

@@ -4,6 +4,7 @@
 import { RandomStreams } from "../src/core/rng.js";
 import { firePart, makeStats, stageIndex } from "../src/core/rules.js";
 import { Match, SIDE_STATE, BUTTON_PHASE } from "../src/core/match.js";
+import { buildStory } from "../src/core/story.js";
 import { ChallengerRun } from "../src/core/campaign.js";
 import { playRun, rules, challenger } from "./play.mjs";
 
@@ -20,7 +21,7 @@ check("seed 42 and seed 43 differ", JSON.stringify(playRun(42)) !== JSON.stringi
 // The fire test.
 const full = makeStats(rules, { maxRadius: 200, reliability: 0.85 });
 check("full size fires with the reliability", Math.abs(firePart(rules, full, 200) - 0.85) < 1e-9);
-check("start size fires in about one press of 100", firePart(rules, makeStats(rules, { maxRadius: 120, reliability: 1 }), 10) < 0.03);
+check("a button at the start size almost never fires", firePart(rules, makeStats(rules, { maxRadius: 120, reliability: 1 }), 10) < 0.01);
 
 // Stages.
 check("stage 0 at the start", stageIndex(rules, 0) === 0);
@@ -48,6 +49,29 @@ check("last stage at full size", stageIndex(rules, 1) === rules.stages.length - 
     match.press(0);
     for (let i = 0; i < 5 && !match.over; i++) match.step();
     check("the dead hand turns the victory into a draw", match.over && match.winner === null);
+}
+
+// The match log tells a dead hand that made no press from a dead hand that pressed and did not fire.
+{
+    const sure = makeStats(rules, { growth: 1000, maxRadius: 100, reliability: 1, doomsdayChance: 0 });
+    const match = new Match(rules, [{ id: "a", stats: sure }, { id: "b", stats: sure }], new RandomStreams(1));
+    match.step();
+    match.press(0);
+    for (let i = 0; i < 5 && !match.over; i++) match.step();
+    const entry = match.log.find((item) => item.type === "doomsday");
+    check("a dead hand with a chance of 0 makes no press", entry && entry.pressed === false && entry.fired === false);
+    const lines = buildStory(match.log, [{ id: "a", name: "A" }, { id: "b", name: "B" }], (key) => key, () => [], new RandomStreams(1));
+    check("the story of a dead hand without a press uses its own text", lines.some((line) => line.text === "ui.story.doomsdaySilent"));
+}
+{
+    const shooter = makeStats(rules, { growth: 1000, maxRadius: 100, reliability: 1, doomsdayChance: 0 });
+    const dud = makeStats(rules, { growth: 1000, maxRadius: 100, reliability: 0, doomsdayChance: 1 });
+    const match = new Match(rules, [{ id: "a", stats: shooter }, { id: "b", stats: dud }], new RandomStreams(1));
+    match.step();
+    match.press(0);
+    for (let i = 0; i < 5 && !match.over; i++) match.step();
+    const entry = match.log.find((item) => item.type === "doomsday");
+    check("a dead hand that presses a dud records a press that did not fire", entry && entry.pressed === true && entry.fired === false && match.winner === 0);
 }
 
 // A malfunction makes the button dead for the cooldown, then it starts again from the start size.

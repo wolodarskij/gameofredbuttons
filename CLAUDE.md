@@ -77,8 +77,10 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `src/view/leaderModel.js` | `LeaderModel`: a leader at the table. |
 | `src/view/blast.js` | `Blast`: the 3D nuclear blast. |
 | `src/view/warRoom.js` | `WarRoom`: table, ring lamp, maps, lights. |
-| `src/view/screens.js` | `Screens`: main menu, leader choice, requisition form, help, end screen. |
+| `src/view/screens.js` | `Screens`: main menu, leader choice, requisition form, help, pause card, end screen. |
 | `src/view/hud.js` | `Hud`: the brass plates during a fight. |
+| `src/view/controls.js` | `Controls`: the Pause and Sound buttons. |
+| `src/view/sound.js` | `Sound`: the sound effects, made with the Web Audio API. The game has no sound files. |
 | `src/view/look.js` | Visual constants: colors, sizes, positions, animation times. |
 | `src/main.js` | Entry point. Loads the JSON files and makes the `App`. |
 | `editor.html`, `editor.bat` | The editors of the texts and the rules. `editor.bat` starts the editor server and opens the page. |
@@ -97,12 +99,15 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 3. The Challenger: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Trump, AGI).
    The camera is first person, behind the own button. The tyrant sits at the other end of the table.
    - A requisition form comes before the first fight and after each win. The player spends points on growth,
-     max size, reliability and dead hand. A point can be taken back on the same form, not later.
+     reliability and dead hand. A point can be taken back on the same form, not later.
+     The max size takes no points, because a larger max size only makes a button slower.
    - A loss or a draw starts the fight again against the same tyrant. Beaten tyrants stay beaten.
    - The run ends after AGI.
 4. Two Players: each player picks a leader. AI Match: the leaders are drawn from the `draw` stream.
    Both modes use a split screen: each half shows the first-person view of one side.
+   The halves are side by side in a wide window, and one above the other in a tall window.
    The camera of a side does not show its own leader (render layers `LEADER_LAYER`).
+   A click counts only for the button of the half under the pointer.
 5. `Match.step()` advances one tick of `rules.tickMs`. Each growing button gains `growth`.
    A press sinks the button. The result comes after `pressDelayTicks`.
 6. The fire test compares the `fire` stream with the fire part of the radius at the press.
@@ -110,7 +115,13 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
    - Not fired: the button is dead for `malfunctionCooldown` ticks, then starts again from the start size.
 7. A killed side that was `ALIVE` uses the dead hand with its `doomsdayChance` (`doomsday` stream).
    The dead hand presses the button one more time. It can turn a victory into a draw.
+   The camera of a killed side moves back, so the view shows the blast.
 8. The end screen shows the result, the story of the match on a teletype tape, and the actions.
+   It takes the focus after a short delay, so a key for the button does not start an action.
+9. ESC or the Pause button opens the pause card with Continue and Main menu. The match, its clock and its
+   sound stop while the card is open.
+10. Each press, malfunction, new growth stage, dead hand alarm and blast has a sound. M or the Sound button
+    turns the sound off and on.
 
 ## Game rules and numbers
 
@@ -118,21 +129,28 @@ All numbers are in `data/rules.json` and `data/challenger.json`.
 
 - Button radius: `minRadius` (10) to the player `maxRadius`.
 - Tick: `tickMs` (100 ms).
-- Fire test: `random < reliability * (radius / maxRadius) ^ fireExponent (1.5)`.
+- Fire test: `random < reliability * (radius / maxRadius) ^ fireExponent (2.2)`.
+  A button at full size fires with the reliability of the side. A button at the start size almost never fires.
+- A button of a leader needs about two minutes to grow to full size. Each screen shows this time as "Full size in".
+- After a malfunction, the button is dead for `malfunctionCooldown` (45) ticks, then it starts again from the start size.
 - Growth stages: `stages` holds the start of each stage as a part of the way to full size.
   0 Toy, 1 Armed (hazard collar), 2 Hot (warning lamps), 3 Guarded (steel guard), 4 Glowing (red halo),
   5 Much bigger (sparks and a brass plate). The names are `ui.stages` in `strings.json`.
 - The computer player thinks each `aiThinkTicks` ticks. It presses when its own fire chance is more than its
   target, or when the enemy fire chance is more than its panic value. `aiJitter` changes the target each time.
-  `aiMaxTarget` keeps the target below the best possible chance.
+  `aiMaxTarget` (0.9) keeps the target below the best possible chance.
 - Per-player stats come from `data/players.json`. `defaultStats` in `rules.json` fills missing values.
-- The challenger: `startStats`, `startPoints` (3), `pointsPerWin` (3), `gainPerPoint`, and `limits` for the chances.
+- The challenger: `startStats`, `startPoints` (3), `pointsPerWin` (3), `gainPerPoint` for growth, reliability and
+  dead hand, and `limits` for the chances.
+- The display shows a button that cannot fire with "Fire chance --" and its state: Dead (cooldown), Fired or Destroyed.
+- Each screen shows the stats of a button with the names of `ui.stats` (`Screens.statsBlock()`).
 - Each system draws from its own named stream: `fire`, `doomsday`, `ai`, `story`, `draw`.
-- Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode.
+- Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode. ESC pauses a fight. M turns the sound off and on.
 
 ## Match log and story
 
-`Match` records these entries: `start`, `press` (radius, fired), `doomsday` (fired), `end` (winner).
+`Match` records these entries: `start`, `press` (radius, fired), `doomsday` (pressed, fired), `end` (winner).
+A dead hand that made no press has its own story line (`ui.story.doomsdaySilent`).
 `buildStory()` converts them into lines. The sentences come from `ui.story.*` in `strings.json`.
 Consecutive failed presses of one side become one line with a count.
 A failed press takes a random phrase from `players.<id>.malfunctionReasons`. A press that fires takes one from
@@ -148,6 +166,8 @@ The challenger has its own lists under `players.challenger`.
 - `src/core/` imports nothing from `src/view/` and no three.js. It touches no DOM and never calls `Math.random`.
 - `src/view/` holds no game rule. It reads the match state and sends commands.
 - Put visual numbers and colors in `src/view/look.js`. Do not write magic numbers in the view files.
+  The numbers of the sounds are in the table `SOUND` of `src/view/sound.js`.
+- The overlay uses `rem`. The root font size comes from the window size, so the overlay scales with the window.
 - Make one `WebGLRenderer` and drive it with `renderer.setAnimationLoop()`.
 - Call `dispose()` on each geometry, material and texture that the view removes.
 - Keep vanilla JavaScript ES modules. Do not add a build step or a bundler.

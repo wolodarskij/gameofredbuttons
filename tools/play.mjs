@@ -1,7 +1,7 @@
 // Headless runs of The Challenger with bots and no renderer.
 // Usage: node tools/play.mjs --seed 42
 //        node tools/play.mjs --seeds 100      (seeds 1 to 100, a summary)
-// The bot spends the points in turn on growth, max size, reliability and dead hand.
+// The bot spends the points in turn on growth, reliability and dead hand.
 // It presses as a computer player with the botAggression and botDefence of data/challenger.json.
 
 import { readFileSync } from "node:fs";

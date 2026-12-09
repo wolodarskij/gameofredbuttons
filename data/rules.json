@@ -1,12 +1,12 @@
 {
     "tickMs": 100,
-    "fireExponent": 1.5,
+    "fireExponent": 2.2,
     "minRadius": 10,
     "pressDelayTicks": 1,
-    "malfunctionCooldown": 50,
+    "malfunctionCooldown": 45,
     "aiThinkTicks": 10,
     "aiJitter": 0.3,
-    "aiMaxTarget": 0.85,
+    "aiMaxTarget": 0.9,
     "defaultStats": {
         "growth": 1,
         "maxRadius": 200,

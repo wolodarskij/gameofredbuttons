@@ -1,28 +1,41 @@
-// The overlay screens: main menu, leader choice, requisition form, help and end screen.
+// The overlay screens: main menu, leader choice, requisition form, help, pause card and end screen.
 // Each screen is a DOM tree in #screen over the 3D view. The text comes from data/strings.json.
 
 import { t } from "./strings.js";
 import { el, action, lines } from "./dom.js";
 import { UPGRADE_STATS } from "../core/campaign.js";
 import { fullSizeTicks } from "../core/rules.js";
+import { TIMING } from "./look.js";
 
 export class Screens {
     constructor(root, rules) {
         this.root = root;
         this.rules = rules;
+        this.focusTimer = null;
     }
 
     clear() {
+        if (this.focusTimer) clearTimeout(this.focusTimer);
+        this.focusTimer = null;
         this.root.replaceChildren();
         this.root.className = "";
     }
 
-    show(className, ...children) {
+    // Shows a screen and gives the keyboard focus to its main action.
+    // focusDelay: milliseconds before the focus. A screen that comes in the middle of a fight uses it,
+    // so that a late press of SPACE or ENTER starts nothing.
+    show(className, children, focusDelay) {
         this.clear();
         this.root.className = className;
         for (const child of children) this.root.appendChild(child);
-        const first = this.root.querySelector(".act.primary") || this.root.querySelector("button:not([disabled])");
-        if (first) first.focus({ preventScroll: true });
+        this.root.scrollTop = 0;
+        const focus = () => {
+            this.focusTimer = null;
+            const first = this.root.querySelector(".selected") || this.root.querySelector(".act.primary") ||
+                this.root.querySelector("button:not([disabled])");
+            if (first) first.focus({ preventScroll: true });
+        };
+        if (focusDelay) this.focusTimer = setTimeout(focus, focusDelay); else focus();
     }
 
     stamp(text) {
@@ -59,7 +72,7 @@ export class Screens {
         card.appendChild(list);
 
         const disclaimer = lines("disclaimer", t("ui.menu.disclaimer"));
-        this.show("screen-menu", head, card, disclaimer);
+        this.show("screen-menu", [head, card, disclaimer]);
     }
 
     // Formats ticks as m:ss.
@@ -68,17 +81,23 @@ export class Screens {
         return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
     }
 
-    statsText(stats) {
-        return t("ui.menu.stats", {
-            maxRadius: stats.maxRadius,
-            fullTime: this.duration(fullSizeTicks(this.rules, stats)),
-            reliability: Math.round(stats.reliability * 100),
-            doomsday: Math.round(stats.doomsdayChance * 100)
-        });
+    percent(part) {
+        return t("ui.stats.percent", { value: Math.round(part * 100) });
     }
 
-    leaderCard(player, extraClass) {
-        const card = el("article", "leader-card " + (extraClass || ""));
+    // The four values of a button, each with its name. Each screen that shows stats uses these names.
+    statsBlock(stats, className) {
+        const block = el("dl", "stats " + (className || ""));
+        const add = (key, value) => block.append(el("dt", null, t("ui.stats." + key)), el("dd", null, value));
+        add("fullTime", this.duration(fullSizeTicks(this.rules, stats)));
+        add("maxRadius", String(Math.round(stats.maxRadius)));
+        add("reliability", this.percent(stats.reliability));
+        add("doomsday", this.percent(stats.doomsdayChance));
+        return block;
+    }
+
+    leaderCard(player) {
+        const card = el("article", "leader-card");
         const photo = el("div", "photo");
         const image = el("img");
         image.src = player.image;
@@ -87,7 +106,7 @@ export class Screens {
         card.appendChild(photo);
         card.appendChild(el("h3", "leader-name", player.name));
         card.appendChild(lines("leader-text", t("players." + player.id + ".description")));
-        card.appendChild(lines("leader-stats", this.statsText(player.stats)));
+        card.appendChild(this.statsBlock(player.stats));
         return card;
     }
 
@@ -110,15 +129,22 @@ export class Screens {
         const bar = el("div", "action-bar");
         bar.appendChild(action("act secondary", t("ui.menu.back"), onBack));
         bar.appendChild(action("act primary", nextLabel, () => onNext(current)));
-        this.show("screen-choose", heading, row, bar);
-        cards[current].focus({ preventScroll: true });
+        this.show("screen-choose", [heading, row, bar]);
     }
 
     // The requisition form of The Challenger. run: a ChallengerRun. tyrants: the players in run order.
-    requisition(run, tyrants, message, onFight, onBack) {
+    requisition(run, tyrants, about, message, onFight, onBack) {
         const floor = run.snapshot();
+        const perSecond = 1000 / this.rules.tickMs;
+        const format = {
+            growth: (v) => (v * perSecond).toFixed(2),
+            reliability: (v) => this.percent(v),
+            doomsdayChance: (v) => this.percent(v)
+        };
+
         const card = this.card("form-card", t("ui.challenger.requisition"));
         card.appendChild(this.stamp(t("ui.menu.stamp")));
+        card.appendChild(lines("form-about", about));
         card.appendChild(el("p", "form-message", message));
 
         const points = el("div", "points");
@@ -130,10 +156,12 @@ export class Screens {
         const table = el("div", "upgrade-table");
         const rows = UPGRADE_STATS.map((stat) => {
             const name = t("ui.challenger.upgrade." + stat);
+            const gain = t("ui.challenger.gain", { value: format[stat](run.config.gainPerPoint[stat]) });
             const row = el("div", "upgrade-row");
             const label = el("div", "upgrade-label");
             label.appendChild(el("span", "upgrade-name", name));
             label.appendChild(el("span", "upgrade-note", t("ui.challenger.upgrade." + stat + "Note")));
+            label.appendChild(el("span", "upgrade-gain", gain));
             const value = el("span", "led");
             const pips = el("span", "pips");
             const minus = action("step", "−", () => {
@@ -151,15 +179,11 @@ export class Screens {
             return { stat, value, pips, minus, plus };
         });
         card.appendChild(table);
-        const statsLine = lines("leader-stats form-stats", "");
-        card.appendChild(statsLine);
-
-        const format = {
-            growth: (v) => v.toFixed(3),
-            maxRadius: (v) => String(Math.round(v)),
-            reliability: (v) => Math.round(v * 100) + "%",
-            doomsdayChance: (v) => Math.round(v * 100) + "%"
-        };
+        const fullTime = el("dl", "stats form-stats");
+        const fullTimeValue = el("dd");
+        fullTime.append(el("dt", null, t("ui.stats.fullTime")), fullTimeValue);
+        fullTime.append(el("dt", null, t("ui.stats.maxRadius")), el("dd", null, String(Math.round(run.stats().maxRadius))));
+        card.appendChild(fullTime);
 
         const refresh = () => {
             pointsValue.textContent = String(run.points);
@@ -172,8 +196,7 @@ export class Screens {
                 row.minus.disabled = !run.canLower(row.stat, floor);
                 row.plus.disabled = !run.canRaise(row.stat);
             }
-            const fresh = lines("leader-stats form-stats", this.statsText(run.stats()));
-            statsLine.replaceChildren(...fresh.childNodes);
+            fullTimeValue.textContent = this.duration(fullSizeTicks(this.rules, run.stats()));
         };
         refresh();
 
@@ -191,6 +214,8 @@ export class Screens {
             text.appendChild(el("span", "rung-name", tyrant.name));
             text.appendChild(el("span", "rung-state", beaten ? t("ui.challenger.beaten") : (next ? t("ui.challenger.next") : "")));
             item.appendChild(text);
+            // The form shows the button of the next tyrant, so that the player can compare.
+            if (next) item.appendChild(this.statsBlock(tyrant.stats, "rung-stats"));
             list.appendChild(item);
         });
         ladder.appendChild(list);
@@ -201,7 +226,7 @@ export class Screens {
 
         const layout = el("div", "form-layout");
         layout.append(card, ladder);
-        this.show("screen-form", layout, bar);
+        this.show("screen-form", [layout, bar]);
     }
 
     help(onBack) {
@@ -210,7 +235,18 @@ export class Screens {
         card.appendChild(lines("help-text", t("ui.help.text")));
         const bar = el("div", "action-bar");
         bar.appendChild(action("act primary", t("ui.menu.back"), onBack));
-        this.show("screen-help", card, bar);
+        this.show("screen-help", [card, bar]);
+    }
+
+    // The card of a fight that pauses.
+    pause(onResume, onMenu) {
+        const card = this.card("pause-card", t("ui.pause.title"));
+        card.appendChild(el("p", "pause-note", t("ui.pause.note")));
+        const bar = el("div", "action-bar");
+        bar.appendChild(action("act secondary", t("ui.menu.mainMenu"), onMenu));
+        bar.appendChild(action("act primary", t("ui.pause.resume"), onResume));
+        card.appendChild(bar);
+        this.show("screen-pause", [card], TIMING.END_FOCUS_DELAY);
     }
 
     // The end of a fight. story: array of { time, tag, text }. actions: array of { label, onClick, primary }.
@@ -234,7 +270,7 @@ export class Screens {
         for (const item of actions) {
             bar.appendChild(action("act " + (item.primary ? "primary" : "secondary"), item.label, item.onClick));
         }
-        this.show("screen-end", head, tape, bar);
+        this.show("screen-end", [head, tape, bar], TIMING.END_FOCUS_DELAY);
         list.scrollTop = list.scrollHeight;
     }
 }

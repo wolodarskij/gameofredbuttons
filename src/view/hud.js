@@ -1,12 +1,16 @@
 // The display during a fight: one brass plate for each side with the name, the fire chance and the
 // growth stage, a status line, and the control hint of the mode.
+// A button that does not grow shows its state in place of the fire chance and the stage.
 
 import { t, lookup } from "./strings.js";
 import { el } from "./dom.js";
-import { BUTTON_PHASE } from "../core/match.js";
+import { BUTTON_PHASE, SIDE_STATE } from "../core/match.js";
+
+// The state of a button that does not grow. The value is the last part of a ui.game.state key.
+const OFF = { COOLDOWN: "cooldown", FIRED: "fired", DESTROYED: "destroyed" };
 
 export class Hud {
-    // layout: "solo" (plates top and bottom of one view) or "split" (one plate in each half).
+    // layout: "solo" (plates top and bottom of one view) or "split" (one plate in each view).
     // sides: two objects { name, eyebrow }. hint: the text of the control hint.
     constructor(root, layout, sides, hint) {
         this.root = root;
@@ -18,7 +22,7 @@ export class Hud {
     }
 
     plate(side, index, layout) {
-        const position = layout === "solo" ? (index === 0 ? "own" : "enemy") : (index === 0 ? "left" : "right");
+        const position = layout === "solo" ? (index === 0 ? "own" : "enemy") : (index === 0 ? "first" : "second");
         const plate = el("div", "plate plate-" + position);
         if (side.eyebrow) plate.appendChild(el("span", "plate-eyebrow", side.eyebrow));
         plate.appendChild(el("span", "plate-name", side.name));
@@ -38,26 +42,46 @@ export class Hud {
         return { plate, chance, stage, fill, status, statusUntil: 0, lastStage: -1 };
     }
 
-    // Reads the match each frame.
+    // The state of a button that does not grow, or null for a button that grows.
+    off(side) {
+        if (side.state === SIDE_STATE.DEAD) return OFF.DESTROYED;
+        if (side.phase === BUTTON_PHASE.GONE) return OFF.FIRED;
+        if (side.phase === BUTTON_PHASE.COOLDOWN) return OFF.COOLDOWN;
+        return null;
+    }
+
+    // Reads the match each frame. now: the time of the fight in milliseconds.
     update(match, rules, now) {
         match.sides.forEach((side, index) => {
             const view = this.plates[index];
-            const stage = match.stage(index);
-            view.chance.textContent = t("ui.game.fireChance", { percent: match.fireChance(index) });
-            view.stage.textContent = this.stages[stage];
-            view.fill.style.width = (match.sizePart(index) * 100).toFixed(1) + "%";
-            if (stage > view.lastStage && view.lastStage >= 0) {
-                view.stage.classList.remove("flare");
-                // Reads the layout, so that the animation starts again.
-                void view.stage.offsetWidth;
-                view.stage.classList.add("flare");
+            const off = this.off(side);
+            view.plate.classList.toggle("plate-off", off !== null);
+            view.plate.classList.toggle("plate-destroyed", off === OFF.DESTROYED);
+            if (off) {
+                view.chance.textContent = t("ui.game.fireChanceNone");
+                view.stage.textContent = t("ui.game.state." + off);
+                view.fill.style.width = "0";
+                view.lastStage = 0;
+            } else if (side.phase === BUTTON_PHASE.GROWING) {
+                // A pressed button keeps its last values until the result of the press comes.
+                const stage = match.stage(index);
+                view.chance.textContent = t("ui.game.fireChance", { percent: match.fireChance(index) });
+                view.stage.textContent = this.stages[stage];
+                view.fill.style.width = (match.sizePart(index) * 100).toFixed(1) + "%";
+                if (stage > view.lastStage && view.lastStage >= 0) {
+                    view.stage.classList.remove("flare");
+                    // Reads the layout, so that the animation starts again.
+                    void view.stage.offsetWidth;
+                    view.stage.classList.add("flare");
+                }
+                view.lastStage = stage;
             }
-            view.lastStage = stage;
 
-            if (side.phase === BUTTON_PHASE.COOLDOWN && now > view.statusUntil) {
+            if (now <= view.statusUntil) return;
+            if (off === OFF.COOLDOWN) {
                 view.status.textContent = t("ui.game.cooldown", { seconds: Math.ceil(side.cooldown * rules.tickMs / 1000) });
                 view.status.className = "status dim";
-            } else if (now > view.statusUntil) {
+            } else {
                 view.status.textContent = "";
             }
         });
@@ -73,6 +97,11 @@ export class Hud {
     hideHint() {
         const hint = this.root.querySelector(".hint");
         if (hint) hint.remove();
+    }
+
+    // The end screen covers the view: the plates go away.
+    hide() {
+        this.root.classList.add("hud-hidden");
     }
 
     clear() {

@@ -35,6 +35,12 @@ export function compressLog(log) {
     return result;
 }
 
+// The text key of a dead hand entry: no press, a press that fired, or a press that did not fire.
+function doomsdayKey(entry) {
+    if (!entry.pressed) return "ui.story.doomsdaySilent";
+    return entry.fired ? "ui.story.doomsdayFired" : "ui.story.doomsdayFailed";
+}
+
 // Returns the story as an array of { time, tag, text }.
 // sides: two objects { id, name }. streams: a RandomStreams for the "story" stream.
 export function buildStory(log, sides, text, list, streams) {
@@ -73,8 +79,7 @@ export function buildStory(log, sides, text, list, streams) {
                 })));
                 break;
             case "doomsday":
-                lines.push(line(entry, "doomsday", text(entry.fired ? "ui.story.doomsdayFired" : "ui.story.doomsdayFailed",
-                    { name: sides[entry.side].name })));
+                lines.push(line(entry, "doomsday", text(doomsdayKey(entry), { name: sides[entry.side].name })));
                 break;
             case "end":
                 lines.push(line(entry, "end", entry.winner === null

@@ -4,8 +4,9 @@ Path: `src/view/warRoom.js`
 
 ## Function
 
-The static scene: dark background and fog, the floor, the long table with green felt and a wood rim, the oval
-ring lamp above the table, a situation map on each end wall with blinking red blips, and the lights.
+The static scene: dark background and fog, the floor, the long table with green felt (`feltTexture()`) and a
+matt wood rim, the oval ring lamp above the table, a situation map on each end wall with blinking red blips,
+and the lights. The rim has the same color in each view.
 
 ## Lights
 

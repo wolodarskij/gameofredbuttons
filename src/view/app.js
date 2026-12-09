@@ -1,23 +1,28 @@
-// The application: one renderer, one render loop, the war room, the cameras, the input and the flow
-// between the screens: main menu, The Challenger, Two Players, AI Match and How to play.
+// The application: one renderer, one render loop, the war room, the cameras, the input, the sound and
+// the flow between the screens: main menu, The Challenger, Two Players, AI Match and How to play.
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { RandomStreams } from "../core/rng.js";
+import { RandomStreams, mulberry32 } from "../core/rng.js";
 import { makeStats, sizePart, stageIndex, fireChance } from "../core/rules.js";
 import { ChallengerRun } from "../core/campaign.js";
 import { WarRoom } from "./warRoom.js";
 import { ButtonModel } from "./buttonModel.js";
 import { MatchView, LEADER_LAYER } from "./matchView.js";
 import { Screens } from "./screens.js";
-import { glowTexture } from "./textures.js";
+import { Controls } from "./controls.js";
+import { Sound } from "./sound.js";
+import { glowTexture, cloudTexture } from "./textures.js";
 import { t } from "./strings.js";
-import { CAMERA, ROOM, TIMING } from "./look.js";
+import { CAMERA, DEMO, ROOM } from "./look.js";
 
 export const MODE = { CHALLENGER: "challenger", TWO_PLAYERS: "twoPlayers", AI_MATCH: "aiMatch" };
 
 // Values of KeyboardEvent.key.
-const KEY = { ENTER: "Enter", SPACE: " " };
+const KEY = { ENTER: "Enter", SPACE: " ", ESCAPE: "Escape", MUTE: "m" };
+
+// A fixed seed: the cloud of a blast looks the same in each session.
+const CLOUD_SEED = 1945;
 
 export class App {
     // data: { rules, players, challenger, seed }. players: joined with their names.
@@ -37,50 +42,119 @@ export class App {
 
         this.scene = new THREE.Scene();
         const pmrem = new THREE.PMREMGenerator(this.renderer);
-        this.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+        const room = new RoomEnvironment();
+        this.environment = pmrem.fromScene(room, 0.04).texture;
+        room.dispose();
         pmrem.dispose();
         this.scene.environment = this.environment;
         this.scene.environmentIntensity = 0.35;
 
         this.warRoom = new WarRoom(this.scene);
         this.glow = glowTexture();
+        this.cloud = cloudTexture(mulberry32(CLOUD_SEED));
 
+        this.lookTarget = new THREE.Vector3();
+        this.shakeT = 0;
         this.cameras = [0, 1].map(() => new THREE.PerspectiveCamera(CAMERA.FOV, 1, CAMERA.NEAR, CAMERA.FAR));
         this.orbitCamera = new THREE.PerspectiveCamera(CAMERA.FOV, 1, CAMERA.NEAR, CAMERA.FAR);
+        this.orbitCamera.layers.enableAll();
         this.placeSeatCameras();
 
         this.hudRoot = document.getElementById("hud");
         this.flashRoot = document.getElementById("flash");
         this.screens = new Screens(document.getElementById("screen"), this.rules);
+        this.sound = new Sound();
+        this.controls = new Controls(document.getElementById("controls"), () => this.pause(), () => this.toggleSound());
 
         this.timer = new THREE.Timer();
         this.timer.connect(document);
         this.raycaster = new THREE.Raycaster();
         this.pointer = new THREE.Vector2();
-        this.shakeT = 0;
         this.matchView = null;
         this.split = false;
+        this.paused = false;
         this.demo = null;
 
         window.addEventListener("resize", () => this.renderer.setSize(window.innerWidth, window.innerHeight));
         this.renderer.domElement.addEventListener("pointerdown", (event) => this.onPointerDown(event));
         this.renderer.domElement.addEventListener("pointermove", (event) => this.onPointerMove(event));
         document.addEventListener("keydown", (event) => this.onKeyDown(event));
+        // The browser permits sound only after an action of the user.
+        document.addEventListener("pointerdown", () => this.sound.unlock(), true);
+        document.addEventListener("keydown", () => this.sound.unlock(), true);
 
         this.renderer.setAnimationLoop(() => this.frame());
         this.showMenu();
     }
 
+    // ---- The cameras ----
+
     // The two first-person cameras: behind each button, looking down the table.
+    // Each camera has a second place for the time after the death of its side.
     placeSeatCameras() {
         [1, -1].forEach((sign, index) => {
             const camera = this.cameras[index];
-            camera.position.set(0, CAMERA.EYE_Y, sign * CAMERA.EYE_Z);
-            camera.lookAt(0, CAMERA.TARGET_Y, sign * CAMERA.TARGET_Z);
-            camera.userData.base = camera.position.clone();
+            camera.layers.set(0);
             camera.layers.enable(LEADER_LAYER[1 - index]);
+            camera.userData = {
+                seat: new THREE.Vector3(0, CAMERA.EYE_Y, sign * CAMERA.EYE_Z),
+                seatTarget: new THREE.Vector3(0, CAMERA.TARGET_Y, sign * CAMERA.TARGET_Z),
+                away: new THREE.Vector3(0, CAMERA.AWAY_Y, sign * CAMERA.AWAY_Z),
+                awayTarget: new THREE.Vector3(0, CAMERA.AWAY_TARGET_Y, sign * CAMERA.AWAY_TARGET_Z),
+                blown: 0,
+                blownTarget: 0
+            };
         });
-        this.orbitCamera.layers.enableAll();
+        this.updateCameras(0);
+    }
+
+    // The side died. Its camera goes back and up, so that the view shows the blast and not only its fire.
+    blowBack(index) {
+        const camera = this.cameras[index];
+        camera.userData.blownTarget = 1;
+        if (this.reducedMotion) camera.userData.blown = 1;
+    }
+
+    shake() {
+        if (!this.reducedMotion) this.shakeT = CAMERA.SHAKE_SECONDS;
+    }
+
+    updateCameras(dt) {
+        this.shakeT = Math.max(0, this.shakeT - dt);
+        for (const camera of this.cameras) {
+            const data = camera.userData;
+            if (data.blown < data.blownTarget) data.blown = Math.min(data.blownTarget, data.blown + dt / CAMERA.AWAY_SECONDS);
+            const k = THREE.MathUtils.smoothstep(data.blown, 0, 1);
+            camera.position.lerpVectors(data.seat, data.away, k);
+            this.lookTarget.lerpVectors(data.seatTarget, data.awayTarget, k);
+            camera.lookAt(this.lookTarget);
+            if (this.shakeT > 0) {
+                const amount = CAMERA.SHAKE * this.shakeT;
+                camera.position.x += (Math.random() - 0.5) * amount;
+                camera.position.y += (Math.random() - 0.5) * amount;
+            }
+        }
+    }
+
+    // The parts of the window that show a camera, in CSS pixels from the top left corner.
+    // One view, or two views for the split screen: side by side in a wide window, one above the other in a tall window.
+    views() {
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        if (!this.matchView) return [{ camera: this.orbitCamera, side: null, x: 0, y: 0, w: width, h: height }];
+        if (!this.split) return [{ camera: this.cameras[0], side: 0, x: 0, y: 0, w: width, h: height }];
+        if (height >= width) {
+            const half = Math.floor(height / 2);
+            return [
+                { camera: this.cameras[1], side: 1, x: 0, y: 0, w: width, h: half },
+                { camera: this.cameras[0], side: 0, x: 0, y: half, w: width, h: height - half }
+            ];
+        }
+        const half = Math.floor(width / 2);
+        return [
+            { camera: this.cameras[0], side: 0, x: 0, y: 0, w: half, h: height },
+            { camera: this.cameras[1], side: 1, x: half, y: 0, w: width - half, h: height }
+        ];
     }
 
     // ---- The render loop ----
@@ -88,52 +162,28 @@ export class App {
     frame() {
         this.timer.update();
         const dt = Math.min(this.timer.getDelta(), 0.1);
-        const now = performance.now();
         this.warRoom.update(dt);
-        if (this.matchView) this.matchView.update(dt, now);
+        if (this.matchView && !this.paused) {
+            this.matchView.update(dt);
+            this.updateCameras(dt);
+        }
         if (this.demo) this.updateDemo(dt);
-        this.updateShake(dt);
         this.render();
     }
 
     render() {
-        const width = window.innerWidth;
-        const height = window.innerHeight;
         const renderer = this.renderer;
-        if (this.matchView && this.split) {
-            renderer.setScissorTest(true);
-            const half = Math.floor(width / 2);
-            [[0, half], [half, width - half]].forEach(([x, w], index) => {
-                const camera = this.cameras[index];
-                camera.aspect = w / height;
-                camera.updateProjectionMatrix();
-                renderer.setViewport(x, 0, w, height);
-                renderer.setScissor(x, 0, w, height);
-                renderer.render(this.scene, camera);
-            });
-            renderer.setScissorTest(false);
-            return;
-        }
-        const camera = this.matchView ? this.cameras[0] : this.orbitCamera;
-        camera.aspect = width / height;
-        camera.updateProjectionMatrix();
-        renderer.setViewport(0, 0, width, height);
-        renderer.render(this.scene, camera);
-    }
-
-    shake() {
-        if (!this.reducedMotion) this.shakeT = 0.8;
-    }
-
-    updateShake(dt) {
-        this.shakeT = Math.max(0, this.shakeT - dt);
-        for (const camera of this.cameras) {
-            camera.position.copy(camera.userData.base);
-            if (this.shakeT > 0) {
-                const amount = CAMERA.SHAKE * this.shakeT;
-                camera.position.x += (Math.random() - 0.5) * amount;
-                camera.position.y += (Math.random() - 0.5) * amount;
-            }
+        const views = this.views();
+        const height = window.innerHeight;
+        renderer.setScissorTest(views.length > 1);
+        for (const view of views) {
+            view.camera.aspect = view.w / view.h;
+            view.camera.updateProjectionMatrix();
+            // The renderer counts y from the bottom of the window.
+            const bottom = height - view.y - view.h;
+            renderer.setViewport(view.x, bottom, view.w, view.h);
+            renderer.setScissor(view.x, bottom, view.w, view.h);
+            renderer.render(this.scene, view.camera);
         }
     }
 
@@ -161,10 +211,11 @@ export class App {
 
     updateDemo(dt) {
         const demo = this.demo;
-        demo.time = (demo.time + dt) % TIMING.MENU_DEMO_SECONDS;
+        demo.time = (demo.time + dt) % DEMO.SECONDS;
         demo.angle += dt * CAMERA.ORBIT_SPEED;
-        const stats = { maxRadius: 200, reliability: 1 };
-        const radius = this.rules.minRadius + (stats.maxRadius - this.rules.minRadius) * Math.min(1, demo.time / (TIMING.MENU_DEMO_SECONDS * 0.8));
+        const stats = { maxRadius: DEMO.MAX_RADIUS, reliability: DEMO.RELIABILITY };
+        const grown = Math.min(1, demo.time / (DEMO.SECONDS * DEMO.GROW_PART));
+        const radius = this.rules.minRadius + (stats.maxRadius - this.rules.minRadius) * grown;
         const part = sizePart(this.rules, stats, radius);
         demo.model.setState(radius, part, fireChance(this.rules, stats, radius), stageIndex(this.rules, part));
         demo.model.update(dt);
@@ -176,43 +227,47 @@ export class App {
 
     // ---- Input ----
 
-    // Returns the camera and the pointer position in its viewport for a pointer event.
+    // Returns the side whose button is below the pointer, or null.
+    // A view takes clicks only for the button of its own side.
     pick(event) {
-        const width = window.innerWidth;
-        let camera = this.cameras[0];
-        let left = 0;
-        let viewWidth = width;
-        if (this.split) {
-            const half = Math.floor(width / 2);
-            if (event.clientX >= half) {
-                camera = this.cameras[1];
-                left = half;
-                viewWidth = width - half;
-            } else {
-                viewWidth = half;
-            }
-        }
-        this.pointer.set(((event.clientX - left) / viewWidth) * 2 - 1, -(event.clientY / window.innerHeight) * 2 + 1);
-        this.raycaster.setFromCamera(this.pointer, camera);
-        const hits = this.raycaster.intersectObjects(this.matchView.hitTargets, false);
-        return hits.length > 0 ? hits[0].object.userData.side : null;
+        const view = this.views().find((item) => event.clientX >= item.x && event.clientX < item.x + item.w &&
+            event.clientY >= item.y && event.clientY < item.y + item.h);
+        if (!view || view.side === null) return null;
+        const target = this.matchView.hitTarget(view.side);
+        if (!target) return null;
+        this.pointer.set(((event.clientX - view.x) / view.w) * 2 - 1, -((event.clientY - view.y) / view.h) * 2 + 1);
+        this.raycaster.setFromCamera(this.pointer, view.camera);
+        return this.raycaster.intersectObject(target, false).length > 0 ? view.side : null;
+    }
+
+    fightRuns() {
+        return Boolean(this.matchView) && !this.matchView.ended && !this.paused;
     }
 
     onPointerDown(event) {
-        if (!this.matchView) return;
+        if (!this.fightRuns()) return;
         const side = this.pick(event);
         if (side !== null) this.matchView.press(side);
     }
 
     onPointerMove(event) {
         if (!this.matchView) return;
-        const side = this.pick(event);
+        const side = this.fightRuns() ? this.pick(event) : null;
         this.matchView.buttons.forEach((button, index) => button.setHover(index === side && this.matchView.canPress(index)));
         this.renderer.domElement.style.cursor = side !== null && this.matchView.canPress(side) ? "pointer" : "default";
     }
 
     onKeyDown(event) {
-        if (!this.matchView || this.matchView.ended || event.repeat) return;
+        if (event.repeat) return;
+        if (event.key.toLowerCase() === KEY.MUTE) {
+            this.toggleSound();
+            return;
+        }
+        if (event.key === KEY.ESCAPE) {
+            if (this.paused) this.resume(); else this.pause();
+            return;
+        }
+        if (!this.fightRuns()) return;
         if (event.key === KEY.SPACE) {
             this.matchView.press(0);
             event.preventDefault();
@@ -222,6 +277,36 @@ export class App {
         }
     }
 
+    // ---- Sound and pause ----
+
+    toggleSound() {
+        this.sound.setEnabled(!this.sound.enabled);
+        this.controls.setSound(this.sound.enabled);
+    }
+
+    // Stops the fight and shows the pause card. A fight that ended does not pause.
+    pause() {
+        if (!this.fightRuns()) return;
+        this.paused = true;
+        this.sound.hold(true);
+        this.controls.setPause(false);
+        this.renderer.domElement.style.cursor = "default";
+        this.screens.pause(() => this.resume(), () => this.showMenu());
+    }
+
+    resume() {
+        if (!this.paused) return;
+        this.paused = false;
+        this.sound.hold(false);
+        this.screens.clear();
+        this.controls.setPause(true);
+    }
+
+    // The match ended. The end screen comes after the blasts.
+    fightOver() {
+        this.controls.setPause(false);
+    }
+
     // ---- The flow between the screens ----
 
     endMatch() {
@@ -229,6 +314,11 @@ export class App {
             this.matchView.dispose();
             this.matchView = null;
         }
+        if (this.paused) {
+            this.paused = false;
+            this.sound.hold(false);
+        }
+        this.controls.setFight(null);
         this.renderer.domElement.style.cursor = "default";
     }
 
@@ -237,8 +327,15 @@ export class App {
         this.stopDemo();
         this.screens.clear();
         this.mode = mode;
-        this.split = mode !== MODE.CHALLENGER;
-        this.matchView = new MatchView(this, setup, onEnd);
+        this.split = setup.layout === "split";
+        this.shakeT = 0;
+        this.placeSeatCameras();
+        this.sound.setLayout(setup.layout);
+        this.controls.setFight(setup.layout);
+        this.matchView = new MatchView(this, setup, (result) => {
+            this.controls.setFight(null);
+            onEnd(result);
+        });
     }
 
     showMenu() {
@@ -267,7 +364,8 @@ export class App {
         this.endMatch();
         this.startDemo();
         const tyrants = this.challengerConfig.order.map((id) => this.player(id));
-        this.screens.requisition(this.run, tyrants, message, () => this.fightChallenger(), () => this.showMenu());
+        const about = t("players." + this.challengerConfig.id + ".description");
+        this.screens.requisition(this.run, tyrants, about, message, () => this.fightChallenger(), () => this.showMenu());
     }
 
     fightChallenger() {
@@ -341,6 +439,14 @@ export class App {
         this.startVersus(MODE.AI_MATCH, first, other);
     }
 
+    // The title of the end screen. Two Players names the player, as the plates of the fight do.
+    versusTitle(mode, result, sides) {
+        if (result.winner === null) return t("ui.game.draw");
+        const name = sides[result.winner].name;
+        if (mode === MODE.TWO_PLAYERS) return t("ui.game.playerWins", { n: result.winner + 1, name: name });
+        return t("ui.game.wins", { name: name });
+    }
+
     // Replay repeats the request, not the result. A replay of an AI Match draws the leaders again.
     startVersus(mode, first, other) {
         const human = mode === MODE.TWO_PLAYERS;
@@ -361,9 +467,8 @@ export class App {
             hint: t("ui.game.hint." + mode),
             sides: sides
         }, (result) => {
-            const title = result.winner === null ? t("ui.game.draw") : t("ui.game.wins", { name: sides[result.winner].name });
             const replay = mode === MODE.AI_MATCH ? () => this.startAiMatch() : () => this.startVersus(mode, first, other);
-            this.screens.endScreen(title, null, result.story, [
+            this.screens.endScreen(this.versusTitle(mode, result, sides), null, result.story, [
                 { label: t("ui.menu.mainMenu"), onClick: () => this.showMenu() },
                 { label: t("ui.menu.replay"), onClick: replay, primary: true }
             ]);

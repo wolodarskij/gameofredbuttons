@@ -3,12 +3,13 @@
 
 import * as THREE from "three";
 import { COLOR, ROOM } from "./look.js";
-import { mapTexture, blipPositions } from "./textures.js";
+import { feltTexture, mapTexture, blipPositions } from "./textures.js";
 import { mulberry32 } from "../core/rng.js";
 
 // A fixed seed: the map looks the same in each session.
 const MAP_SEED = 1962;
 const BLIPS = 14;
+const RIM = 0.06;
 
 export class WarRoom {
     constructor(scene) {
@@ -39,8 +40,9 @@ export class WarRoom {
 
     buildTable(track) {
         const top = ROOM.TABLE_TOP;
-        const felt = track(new THREE.MeshStandardMaterial({ color: COLOR.FELT, roughness: 1 }));
-        const wood = track(new THREE.MeshStandardMaterial({ color: COLOR.WOOD, roughness: 0.45, metalness: 0.05 }));
+        const felt = track(new THREE.MeshStandardMaterial({ map: track(feltTexture()), roughness: 1 }));
+        // The wood is matt. A shiny rim would show a different reflection to each side of the table.
+        const wood = track(new THREE.MeshStandardMaterial({ color: COLOR.WOOD, roughness: 0.85, metalness: 0 }));
 
         const slab = new THREE.Mesh(track(new THREE.BoxGeometry(ROOM.TABLE_WIDTH, ROOM.TABLE_THICKNESS, ROOM.TABLE_LENGTH)),
             [wood, wood, felt, wood, wood, wood]);
@@ -50,8 +52,8 @@ export class WarRoom {
         this.root.add(slab);
 
         // A wood rim around the felt.
-        const rimGeometryLong = track(new THREE.BoxGeometry(0.06, 0.03, ROOM.TABLE_LENGTH + 0.06));
-        const rimGeometryShort = track(new THREE.BoxGeometry(ROOM.TABLE_WIDTH + 0.06, 0.03, 0.06));
+        const rimGeometryLong = track(new THREE.BoxGeometry(RIM, 0.03, ROOM.TABLE_LENGTH + RIM));
+        const rimGeometryShort = track(new THREE.BoxGeometry(ROOM.TABLE_WIDTH + RIM, 0.03, RIM));
         for (const side of [-1, 1]) {
             const long = new THREE.Mesh(rimGeometryLong, wood);
             long.position.set(side * ROOM.TABLE_WIDTH / 2, top + 0.005, 0);
@@ -62,9 +64,9 @@ export class WarRoom {
         }
 
         const legGeometry = track(new THREE.BoxGeometry(0.5, top - ROOM.TABLE_THICKNESS, 0.5));
-        for (const z of [-1.2, 1.2]) {
+        for (const end of [-1, 1]) {
             const leg = new THREE.Mesh(legGeometry, wood);
-            leg.position.set(0, (top - ROOM.TABLE_THICKNESS) / 2, z);
+            leg.position.set(0, (top - ROOM.TABLE_THICKNESS) / 2, end * ROOM.TABLE_LENGTH * ROOM.LEG_PART);
             this.root.add(leg);
         }
     }
@@ -74,7 +76,7 @@ export class WarRoom {
         this.lampMaterial = track(new THREE.MeshStandardMaterial({ color: COLOR.LAMP, emissive: COLOR.LAMP, emissiveIntensity: 1.6 }));
         const ring = new THREE.Mesh(track(new THREE.TorusGeometry(ROOM.LAMP_RADIUS, 0.04, 12, 96)), this.lampMaterial);
         ring.rotation.x = Math.PI / 2;
-        ring.scale.set(0.75, 1.6, 1);
+        ring.scale.set(0.75, 1.3, 1);
         ring.position.y = ROOM.LAMP_Y;
         this.root.add(ring);
     }
@@ -111,10 +113,10 @@ export class WarRoom {
     }
 
     buildLights() {
-        const hemi = new THREE.HemisphereLight(0x9fb4a8, 0x1a1410, 0.5);
+        const hemi = new THREE.HemisphereLight(0x9fb4a8, 0x1a1410, 0.6);
         this.root.add(hemi);
 
-        const spot = new THREE.SpotLight(COLOR.LAMP, 40, 8, Math.PI / 4.2, 0.55, 1.4);
+        const spot = new THREE.SpotLight(COLOR.LAMP, 46, 8, Math.PI / 3.6, 0.6, 1.4);
         spot.position.set(0, ROOM.LAMP_Y + 0.6, 0);
         spot.target.position.set(0, ROOM.TABLE_TOP, 0);
         spot.castShadow = true;
@@ -127,7 +129,7 @@ export class WarRoom {
 
         // Two lights for the blasts, one for each end of the table. Their intensity is 0 at rest.
         this.blastLights = [0, 1].map(() => {
-            const light = new THREE.PointLight(COLOR.FIRE, 0, 8, 1.5);
+            const light = new THREE.PointLight(COLOR.FIRE, 0, 9, 1.5);
             this.root.add(light);
             return light;
         });

@@ -144,7 +144,7 @@ export class Match {
         if (wasAlive) {
             this.record({ type: "press", side: side.index, radius: radius, fired: fired });
         } else {
-            this.record({ type: "doomsday", side: side.index, fired: fired });
+            this.record({ type: "doomsday", side: side.index, pressed: true, fired: fired });
         }
 
         if (fired) {
@@ -162,7 +162,7 @@ export class Match {
         } else {
             // The dead hand did not fire. The match ends.
             side.phase = BUTTON_PHASE.GONE;
-            this.emit({ type: "doomsday", side: side.index, fired: false });
+            this.emit({ type: "doomsday", side: side.index, pressed: true, fired: false });
             this.finish();
         }
     }
@@ -189,8 +189,8 @@ export class Match {
             this.emit({ type: "deadHand", side: side.index });
             this.startPress(side, true);
         } else {
-            this.record({ type: "doomsday", side: side.index, fired: false });
-            this.emit({ type: "doomsday", side: side.index, fired: false });
+            this.record({ type: "doomsday", side: side.index, pressed: false, fired: false });
+            this.emit({ type: "doomsday", side: side.index, pressed: false, fired: false });
             this.finish();
         }
     }
