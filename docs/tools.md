@@ -19,6 +19,22 @@ Headless runs of the Campaign with bots and no renderer.
 The bot spends its points in turn on the stats of `UPGRADE_STATS` and plays as a computer player with `botAggression` and
 `botDefence` of `data/challenger.json`. It exports `playRun()` and `playFight()` for `test.mjs`.
 
+## `tools/make_maps.mjs`
+
+Run: `node tools/make_maps.mjs <source folder>`. Writes `data/maps.json` (`docs/data.md`).
+
+The source folder holds three GeoJSON files:
+
+| File | Source |
+| --- | --- |
+| `countries.json` | Natural Earth 1:10m, `ne_10m_admin_0_countries.geojson`. |
+| `states.json` | Natural Earth 1:10m, `ne_10m_admin_1_states_provinces.geojson`. |
+| `counties.json` | US counties, `geojson-counties-fips.json` of `plotly/datasets`. |
+
+The table `MAPS` gives the center, the degrees of latitude from bottom to top, the region and the contours around
+it for each leader. The tool projects the contours (Lambert azimuthal equal-area), cuts them at the reach of the
+map, leaves out very small islands and simplifies the lines (Douglas-Peucker).
+
 ## `tools/editor_server.py`
 
 Run: `python tools/editor_server.py [--port 8000]` in the repository root, or start `editor.bat`.

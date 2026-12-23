@@ -24,7 +24,7 @@
     },
     "help": {
       "title": "Operating manual",
-      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nCampaign: you lead a young nuclear country. You are none of the tyrants. Beat Kim, Putin, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
+      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nCampaign: you lead a young nuclear country. You are none of the tyrants. Beat Kim, Putin, Xi, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
     },
     "game": {
       "buttonWorks": "Button works good!",
@@ -225,6 +225,39 @@
       "successReasons": [
         "the cardboard held together long enough",
         "one missile in the arsenal was real after all"
+      ]
+    },
+    "xi": {
+      "name": "Winnie Xi Pooh",
+      "quotes": [],
+      "malfunctionReasons": [
+        "the launch was censored before it started",
+        "the general of the rocket force was removed from office this morning",
+        "the fuel tanks were full of water",
+        "the silo lid does not open, but the report says that it does",
+        "the launch code was a forbidden search term",
+        "the firewall blocked the signal to the silo",
+        "the committee voted for the launch and nobody dared to count",
+        "the missile was a copy, and so was the mistake",
+        "the button is stuck in honey",
+        "the launch officer compared somebody to a cartoon bear and is gone",
+        "the target was moved to a new five-year plan",
+        "the warhead left the factory with a sticker: for export only",
+        "the guidance chip is on a sanctions list",
+        "the silo was sold as an apartment before it was built",
+        "the social credit of the launch crew was too low",
+        "the inspection found no problem and no missile",
+        "the crew studied the thoughts of the chairman and missed the countdown",
+        "the spy balloon drifted into the flight path",
+        "the final warning was not final again",
+        "the rocket parts were ordered with free shipping, delivery in six weeks",
+        "the developer of the launch pad is bankrupt",
+        "the test was a complete success, the screenshots were deleted"
+      ],
+      "description": "Big button, steady growth.\nMade in very large numbers.\nThe bear does not like jokes.",
+      "successReasons": [
+        "the plan was fulfilled five years early",
+        "the launch was approved by all votes and one honey pot"
       ]
     },
     "agi": {

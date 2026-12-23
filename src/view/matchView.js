@@ -18,7 +18,7 @@ const FACING = [0, Math.PI];
 export const LEADER_LAYER = [1, 2];
 
 export class MatchView {
-    // app: the App. setup: { layout, hint, sides: two objects { id, name, image, stats, ai, human, eyebrow } }.
+    // app: the App. setup: { layout, hint, sides: two objects { id, name, image, costume, stats, ai, human, eyebrow } }.
     constructor(app, setup, onEnd) {
         this.app = app;
         this.setup = setup;
@@ -45,7 +45,7 @@ export class MatchView {
         // A leader without a picture is the challenger. The camera sits in that place.
         this.leaders = setup.sides.map((side, index) => {
             if (!side.image) return null;
-            const leader = new LeaderModel(side.image, side.name, SIDE_Z[index] * ROOM.LEADER_Z, FACING[index]);
+            const leader = new LeaderModel(side.image, side.name, side.costume, SIDE_Z[index] * ROOM.LEADER_Z, FACING[index]);
             leader.setLayer(LEADER_LAYER[index]);
             app.scene.add(leader.root);
             return leader;

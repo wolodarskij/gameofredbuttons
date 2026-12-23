@@ -9,14 +9,15 @@ The visual constants. Used by all view modules.
 | `COLOR` | The colors of the scene and of the canvas textures. |
 | `FONT` | The faces of the canvas textures. |
 | `ROOM` | Table, button places, leader places, lamp, walls and maps, in meters. |
+| `LEADER_MAP` | The place of a leader's region on the map: `LEFT`, `RIGHT`, `PLACE_Y`. |
 | `CAMERA` | Seat camera, menu orbit, the place of the camera of a dead side, shake, pixel ratio limit. |
 | `BUTTON` | Scale, parts, brass plate, smoke, animation times. |
 | `DEMO` | The demo button of the menu. |
-| `LEADER` | Chair, body, arms, photo card, movements. |
+| `LEADER` | Chair, body, shirt, ties, tunic, arms, photo card, movements. |
 | `BLAST` | Time, sizes, number of cloud balls and embers, light. |
 | `TIMING` | Milliseconds: end screen delay, focus delay, status text, tick limit per frame. |
 | `PLAYER_NAME` | The longest name and the key of the typed name in `localStorage`. |
-| `TEXTURE` | The sizes of the canvas textures. |
+| `TEXTURE` | The sizes of the canvas textures, the line widths of the maps. |
 
 ## `src/view/strings.js`
 

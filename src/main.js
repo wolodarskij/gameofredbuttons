@@ -9,7 +9,8 @@ const DATA = {
     STRINGS: "data/strings.json",
     PLAYERS: "data/players.json",
     RULES: "data/rules.json",
-    CHALLENGER: "data/challenger.json"
+    CHALLENGER: "data/challenger.json",
+    MAPS: "data/maps.json"
 };
 
 async function loadJson(url) {
@@ -28,12 +29,13 @@ async function start() {
     let data;
     try {
         await loadStrings(DATA.STRINGS);
-        const [players, rules, challenger] = await Promise.all([
-            loadJson(DATA.PLAYERS), loadJson(DATA.RULES), loadJson(DATA.CHALLENGER)
+        const [players, rules, challenger, maps] = await Promise.all([
+            loadJson(DATA.PLAYERS), loadJson(DATA.RULES), loadJson(DATA.CHALLENGER), loadJson(DATA.MAPS)
         ]);
         data = {
             rules: rules,
             challenger: challenger,
+            maps: maps,
             seed: seedFromUrl(),
             // Joins data/players.json with the names in data/strings.json.
             players: players.map((config) => ({
@@ -41,6 +43,7 @@ async function start() {
                 name: t("players." + config.id + ".name"),
                 image: config.image,
                 country: config.country,
+                costume: config.costume,
                 stats: makeStats(rules, config.stats)
             }))
         };

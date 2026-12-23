@@ -15,7 +15,7 @@ import { Sound } from "./sound.js";
 import { glowTexture, cloudTexture } from "./textures.js";
 import { t } from "./strings.js";
 import { playerName } from "./playerName.js";
-import { CAMERA, DEMO, ROOM } from "./look.js";
+import { CAMERA, DEMO, LEADER_MAP, ROOM } from "./look.js";
 
 export const MODE = { CHALLENGER: "challenger", TWO_PLAYERS: "twoPlayers", AI_MATCH: "aiMatch" };
 
@@ -26,7 +26,7 @@ const KEY = { ENTER: "Enter", SPACE: " ", ESCAPE: "Escape", MUTE: "m" };
 const CLOUD_SEED = 1945;
 
 export class App {
-    // data: { rules, players, challenger, seed }. players: joined with their names.
+    // data: { rules, players, challenger, maps, seed }. players: joined with their names.
     constructor(data) {
         this.rules = data.rules;
         this.players = data.players;
@@ -50,7 +50,7 @@ export class App {
         this.scene.environment = this.environment;
         this.scene.environmentIntensity = 0.35;
 
-        this.warRoom = new WarRoom(this.scene);
+        this.warRoom = new WarRoom(this.scene, data.maps);
         this.glow = glowTexture();
         this.cloud = cloudTexture(mulberry32(CLOUD_SEED));
 
@@ -76,7 +76,10 @@ export class App {
         this.paused = false;
         this.demo = null;
 
-        window.addEventListener("resize", () => this.renderer.setSize(window.innerWidth, window.innerHeight));
+        window.addEventListener("resize", () => {
+            this.renderer.setSize(window.innerWidth, window.innerHeight);
+            this.placeMaps();
+        });
         this.renderer.domElement.addEventListener("pointerdown", (event) => this.onPointerDown(event));
         this.renderer.domElement.addEventListener("pointermove", (event) => this.onPointerMove(event));
         document.addEventListener("keydown", (event) => this.onKeyDown(event));
@@ -156,6 +159,14 @@ export class App {
             { camera: this.cameras[0], side: 0, x: 0, y: 0, w: half, h: height },
             { camera: this.cameras[1], side: 1, x: half, y: 0, w: width - half, h: height }
         ];
+    }
+
+    // Puts the map of each leader on the wall behind it. The region is on the side of the view that the plate
+    // of the display does not cover. The plate is on the right only in the right half of a wide split screen.
+    placeMaps() {
+        const ids = this.matchView ? this.matchView.setup.sides.map((side) => side.id) : [];
+        const sideBySide = this.split && window.innerHeight < window.innerWidth;
+        this.warRoom.setMaps(ids, [sideBySide ? LEADER_MAP.LEFT : LEADER_MAP.RIGHT, LEADER_MAP.RIGHT]);
     }
 
     // ---- The render loop ----
@@ -315,6 +326,7 @@ export class App {
         if (this.matchView) {
             this.matchView.dispose();
             this.matchView = null;
+            this.placeMaps();
         }
         if (this.paused) {
             this.paused = false;
@@ -338,6 +350,7 @@ export class App {
             this.controls.setFight(null);
             onEnd(result);
         });
+        this.placeMaps();
     }
 
     showMenu() {
@@ -386,6 +399,7 @@ export class App {
             id: tyrant.id,
             name: tyrant.name,
             image: tyrant.image,
+            costume: tyrant.costume,
             stats: tyrant.stats,
             ai: true,
             human: false,
@@ -458,6 +472,7 @@ export class App {
                 id: player.id,
                 name: player.name,
                 image: player.image,
+                costume: player.costume,
                 stats: player.stats,
                 ai: !human,
                 human: human,

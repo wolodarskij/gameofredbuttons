@@ -4,7 +4,8 @@ Path: `src/main.js`
 
 ## Function
 
-- Loads `data/strings.json` with `loadStrings()`, then `data/players.json`, `data/rules.json` and `data/challenger.json`.
+- Loads `data/strings.json` with `loadStrings()`, then `data/players.json`, `data/rules.json`, `data/challenger.json`
+  and `data/maps.json`.
 - Joins each leader of `players.json` with `players.<id>.name` and fills the stats with `makeStats()`.
 - Reads `?seed=<n>` from the page URL. Without it, the seed comes from `crypto.getRandomValues()`.
 - Waits for the Strangelove font, because the canvas textures use it.

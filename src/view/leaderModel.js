@@ -9,8 +9,9 @@ const FACE = new THREE.Color(COLOR.FACE);
 const BURNT = new THREE.Color(COLOR.FACE_BURNT);
 
 export class LeaderModel {
+    // costume: { style, suit, shirt, tie } or { style, suit, button, badge } of data/players.json.
     // z: the place at the table. facing: the rotation around y that turns the leader to the table.
-    constructor(image, name, z, facing) {
+    constructor(image, name, costume, z, facing) {
         this.root = new THREE.Group();
         this.root.position.set(0, 0, z);
         this.root.rotation.y = facing;
@@ -35,7 +36,7 @@ export class LeaderModel {
         this.root.add(chair);
 
         // The suit: a body that is wide at the shoulders, with a round top.
-        const suit = track(new THREE.MeshStandardMaterial({ color: COLOR.SUIT, roughness: 0.8 }));
+        const suit = track(new THREE.MeshStandardMaterial({ color: costume.suit, roughness: 0.8 }));
         const torso = new THREE.Mesh(track(new THREE.CylinderGeometry(LEADER.SHOULDER_RADIUS, LEADER.WAIST_RADIUS, LEADER.TORSO_HEIGHT, 24)), suit);
         torso.position.set(0, top + LEADER.TORSO_HEIGHT / 2 - 0.02, LEADER.TORSO_Z);
         torso.scale.z = LEADER.TORSO_FLAT;
@@ -47,12 +48,9 @@ export class LeaderModel {
         this.body.add(shoulders);
 
         const front = LEADER.TORSO_Z - LEADER.SHOULDER_RADIUS * LEADER.TORSO_FLAT;
-        const shirt = new THREE.Mesh(track(new THREE.BoxGeometry(0.15, 0.34, 0.02)), track(new THREE.MeshStandardMaterial({ color: COLOR.SHIRT, roughness: 0.9 })));
-        shirt.position.set(0, top + LEADER.TORSO_HEIGHT - 0.2, front + 0.012);
-        this.body.add(shirt);
-        const tie = new THREE.Mesh(track(new THREE.BoxGeometry(0.05, 0.3, 0.02)), track(new THREE.MeshStandardMaterial({ color: COLOR.RED, roughness: 0.6 })));
-        tie.position.set(0, shirt.position.y - 0.02, shirt.position.z - 0.008);
-        this.body.add(tie);
+        const neck = top + LEADER.TORSO_HEIGHT;
+        if (costume.style === LEADER.TUNIC_STYLE) this.addTunic(costume, neck, track);
+        else this.addShirtAndTie(costume, neck, front, track);
 
         // The arms lie on the table and point to the button. They cast no shadow: the camera in the place
         // of this leader does not show the leader, and the shadow of arms that are not there looks wrong.
@@ -79,6 +77,40 @@ export class LeaderModel {
         // The plane faces -z of the leader, toward the table.
         card.rotation.y = Math.PI;
         this.body.add(card);
+    }
+
+    // neck: the height of the top of the body. front: the z of the chest at the shoulders.
+    addShirtAndTie(costume, neck, front, track) {
+        const shirt = new THREE.Mesh(track(new THREE.BoxGeometry(LEADER.SHIRT_WIDTH, LEADER.SHIRT_HEIGHT, 0.02)),
+            track(new THREE.MeshStandardMaterial({ color: costume.shirt, roughness: 0.9 })));
+        shirt.position.set(0, neck - LEADER.SHIRT_DROP - LEADER.SHIRT_HEIGHT / 2, front + 0.012);
+        this.body.add(shirt);
+        const [width, length] = LEADER.TIE[costume.style];
+        const tie = new THREE.Mesh(track(new THREE.BoxGeometry(width, length, 0.02)),
+            track(new THREE.MeshStandardMaterial({ color: costume.tie, roughness: 0.6 })));
+        tie.position.set(0, neck - LEADER.TIE_DROP - length / 2, shirt.position.z - 0.008);
+        this.body.add(tie);
+    }
+
+    // A closed jacket: a row of buttons, and a badge on the left side of the chest.
+    addTunic(costume, neck, track) {
+        const disc = (radius, color, x, drop) => {
+            const mesh = new THREE.Mesh(track(new THREE.SphereGeometry(radius, 12, 8)),
+                track(new THREE.MeshStandardMaterial({ color: color, roughness: 0.5 })));
+            mesh.position.set(x, neck - drop, this.chestZ(x, drop));
+            mesh.scale.z = 0.5;
+            this.body.add(mesh);
+        };
+        for (let i = 0; i < LEADER.TUNIC_BUTTONS; i++) {
+            disc(LEADER.TUNIC_BUTTON_RADIUS, costume.button, 0, LEADER.TUNIC_BUTTON_DROP + i * LEADER.TUNIC_BUTTON_STEP);
+        }
+        disc(LEADER.BADGE_RADIUS, costume.badge, -LEADER.BADGE_X, LEADER.BADGE_DROP);
+    }
+
+    // The z of the surface of the body at x, below the neck by drop.
+    chestZ(x, drop) {
+        const radius = THREE.MathUtils.lerp(LEADER.SHOULDER_RADIUS, LEADER.WAIST_RADIUS, drop / LEADER.TORSO_HEIGHT);
+        return LEADER.TORSO_Z - Math.sqrt(radius * radius - x * x) * LEADER.TORSO_FLAT;
     }
 
     // Puts all parts of the leader on one render layer. The camera in the place of this leader

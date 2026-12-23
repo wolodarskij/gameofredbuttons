@@ -3,7 +3,7 @@
 // The photo cards are the exception: faceTexture() keeps them for the whole session.
 
 import * as THREE from "three";
-import { COLOR, FONT, ROOM, TEXTURE } from "./look.js";
+import { COLOR, FONT, LEADER_MAP, ROOM, TEXTURE } from "./look.js";
 
 function canvas(width, height) {
     const element = document.createElement("canvas");
@@ -120,8 +120,8 @@ export function feltTexture() {
     return toTexture(element);
 }
 
-// The situation map on the back wall: a grid and coast lines of no real place.
-export function mapTexture(random) {
+// The empty situation map: a dark board with a grid.
+function mapBoard() {
     const element = canvas(TEXTURE.MAP_W, TEXTURE.MAP_H);
     const g = element.getContext("2d");
     g.fillStyle = COLOR.MAP_BACK;
@@ -140,6 +140,36 @@ export function mapTexture(random) {
         g.lineTo(element.width, y);
         g.stroke();
     }
+    return element;
+}
+
+// The map of a leader: only contours, without names.
+// contours: one entry of data/maps.json. Each line is a flat list x, y, x, y from the center of the region,
+// in parts of the map height. placeX: LEADER_MAP.LEFT or LEADER_MAP.RIGHT.
+export function leaderMapTexture(contours, placeX) {
+    const element = mapBoard();
+    const g = element.getContext("2d");
+    g.lineJoin = "round";
+    const x0 = placeX * element.width;
+    const y0 = LEADER_MAP.PLACE_Y * element.height;
+    const draw = (lines, color, width) => {
+        g.strokeStyle = color;
+        g.lineWidth = width;
+        for (const line of lines) {
+            g.beginPath();
+            for (let i = 0; i < line.length; i += 2) g.lineTo(x0 + line[i] * element.height, y0 + line[i + 1] * element.height);
+            g.stroke();
+        }
+    };
+    draw(contours.around, COLOR.MAP_AROUND, TEXTURE.MAP_AROUND_LINE);
+    draw(contours.focus, COLOR.MAP_COAST, TEXTURE.MAP_FOCUS_LINE);
+    return toTexture(element);
+}
+
+// The situation map for a side without a map of its own: coast lines of no real place.
+export function mapTexture(random) {
+    const element = mapBoard();
+    const g = element.getContext("2d");
     // Land masses: closed wobbly shapes.
     g.strokeStyle = COLOR.MAP_COAST;
     g.lineWidth = 3;

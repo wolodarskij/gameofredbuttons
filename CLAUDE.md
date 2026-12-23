@@ -60,7 +60,8 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `play.bat` | Windows launcher. Starts a local server and opens the browser. |
 | `index.html` | The import map for three.js, the overlay elements and `src/main.js`. |
 | `data/strings.json` | All user-visible text. Keys are dot paths, for example `ui.menu.back`. |
-| `data/players.json` | Leader configuration without text: `id`, `image`, `country`, `stats`. |
+| `data/players.json` | Leader configuration without text: `id`, `image`, `country`, `costume`, `stats`. |
+| `data/maps.json` | The map contours behind each leader. `tools/make_maps.mjs` makes it. |
 | `data/rules.json` | Game rules and numbers: tick, fire exponent, cooldown, computer player, default stats, growth stages. |
 | `data/challenger.json` | The Campaign: order of the tyrants, start stats, points, gain per point, limits. |
 | `src/core/` | The rules of the game. No DOM, no three.js, no `Math.random`. |
@@ -88,16 +89,16 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `src/editor/` | The editors: `main.js` (page), `store.js` (a data file and its save), `textEditor.js`, `checks.js`, `rulesEditor.js`. |
 | `data/editor.json` | The fields of the rules editor: type, range, step, unit. |
 | `tools/editor_server.py` | Serves the game and the editors, and writes the data files that the editors save. |
-| `tools/` | `test.mjs` tests the core. `play.mjs` plays headless runs with bots. |
+| `tools/` | `test.mjs` tests the core. `play.mjs` plays headless runs with bots. `make_maps.mjs` makes `data/maps.json`. |
 | `3dpart/three/` | three.js 0.187.0 (`three.module.js`, `three.core.js`, `RoomEnvironment`). Do not change. |
 | `svg/`, `img/`, `font/` | Pictures and the Strangelove font. |
 
 ## Game flow
 
-1. `main.js` loads the four JSON files. It joins `players.json` with the names in `strings.json`.
+1. `main.js` loads the five JSON files. It joins `players.json` with the names in `strings.json`.
 2. The main menu shows Campaign, Two Players, AI Match and How to play. A demo button in the middle of the
    table grows through all stages again and again.
-3. Campaign: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Trump, AGI).
+3. Campaign: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Xi, Trump, AGI).
    The camera is first person, behind the own button. The tyrant sits at the other end of the table.
    - A requisition form comes before the first fight and after each win. The player spends points on growth,
      reliability and dead hand. A point can be taken back on the same form, not later.

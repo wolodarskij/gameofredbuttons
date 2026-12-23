@@ -16,6 +16,11 @@ Connects one core `Match` to the scene, the display and the sound.
   A higher stage plays the stage sound.
 - `press(index)`: sends the press of a human side. `hitTarget(index)`: the click target of a human side, or null.
 
+## Setup
+
+`setup.sides` holds two objects `{ id, name, image, costume, stats, ai, human, eyebrow }`. `costume` goes to the
+`LeaderModel`.
+
 ## Events
 
 | Event | View |

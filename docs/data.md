@@ -19,15 +19,45 @@ The rule numbers of every mode.
 
 ## `data/players.json`
 
-The leaders: `id`, `image`, `country`, `stats` (`growth`, `maxRadius`, `reliability`, `doomsdayChance`,
+The five leaders `trump`, `kim`, `putin`, `xi` and `agi`: `id`, `image`, `country`, `costume`, `stats` (`growth`, `maxRadius`, `reliability`, `doomsdayChance`,
 `aiAggression`, `aiDefence`). No text.
+
+`costume` holds the `style` (`suit`, `longTie` or `tunic`) and the colors of the leader at the table
+(`docs/view/leaderModel.md`):
+
+| Leader | Costume |
+| --- | --- |
+| `trump` | Navy suit, white shirt, long red tie. |
+| `kim` | Black closed tunic with buttons and a red badge. |
+| `putin` | Charcoal suit, pale blue shirt, dark burgundy tie. |
+| `xi` | Black suit, white shirt, golden yellow tie. |
+| `agi` | Grey suit, black shirt, turquoise tie. |
+
+`xi` (picture `svg/xi.svg`) has growth 0.15, max size 160, reliability 0.75, dead hand 0.5, `aiAggression` 54
+and `aiDefence` 60.
+
+## `data/maps.json`
+
+The map contours behind each leader, without names. `tools/make_maps.mjs` makes the file. Do not edit it by hand.
+Each leader id has `focus` (the region of the leader) and `around` (the contours around it). Both are lists of
+lines. A line is a flat list `x, y, x, y` from the center of the region, in parts of the map height. `y` points down.
+
+| Leader | Region |
+| --- | --- |
+| `trump` | Greenland. |
+| `kim` | North Korea. |
+| `putin` | Crimea, and the Zaporizhzhia region with Mala Tokmachka. |
+| `xi` | Taiwan. |
+| `agi` | Northern Virginia with its data centers: Loudoun, Fairfax and Prince William County. |
+
+`src/main.js` loads the file, `src/view/warRoom.js` shows it.
 
 ## `data/challenger.json`
 
 | Key | Function |
 | --- | --- |
 | `id` | `challenger`. The key of the text under `players.challenger`. |
-| `order` | The tyrants of a run: `kim`, `putin`, `trump`, `agi`. |
+| `order` | The tyrants of a run: `kim`, `putin`, `xi`, `trump`, `agi`. |
 | `startStats` | Growth 0.098, max size 120, reliability 0.40, dead hand 0.3. |
 | `startPoints` | 3 points before the first fight. |
 | `pointsPerWin` | 3 points after each win. |
@@ -63,7 +93,7 @@ All user-visible text. Keys of the Campaign and the screens:
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
 - `ui.challenger.yourName`: the label of the name field.
 - `players.challenger`: name ("Player", when the player types none), description, malfunction and success reasons of the challenger.
-  The challenger is the leader of a young nuclear country and none of the four tyrants of `data/players.json`.
+  The challenger is the leader of a young nuclear country and none of the five tyrants of `data/players.json`.
   `players.challenger.description`, `ui.challenger.intro`, `ui.menu.challengerNote` and the help text `ui.help.text` say this to the player.
 - `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the
   descriptions of the values in the rules editor.

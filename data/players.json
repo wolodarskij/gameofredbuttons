@@ -3,6 +3,12 @@
     "id": "trump",
     "image": "svg/trump.svg",
     "country": "US",
+    "costume": {
+      "style": "longTie",
+      "suit": "#1b2745",
+      "shirt": "#f4f1e6",
+      "tie": "#a80812"
+    },
     "stats": {
       "growth": 0.185,
       "maxRadius": 200,
@@ -16,6 +22,12 @@
     "id": "kim",
     "image": "svg/kim.svg",
     "country": "KP",
+    "costume": {
+      "style": "tunic",
+      "suit": "#17181b",
+      "button": "#4a4c52",
+      "badge": "#d81e1e"
+    },
     "stats": {
       "growth": 0.098,
       "maxRadius": 120,
@@ -29,6 +41,12 @@
     "id": "putin",
     "image": "svg/putin.svg",
     "country": "RU",
+    "costume": {
+      "style": "suit",
+      "suit": "#26282c",
+      "shirt": "#dfe3ea",
+      "tie": "#5a1226"
+    },
     "stats": {
       "growth": 0.135,
       "maxRadius": 120,
@@ -39,9 +57,34 @@
     }
   },
   {
+    "id": "xi",
+    "image": "svg/xi.svg",
+    "country": "CN",
+    "costume": {
+      "style": "suit",
+      "suit": "#14161f",
+      "shirt": "#f4f1e6",
+      "tie": "#e8b21e"
+    },
+    "stats": {
+      "growth": 0.15,
+      "maxRadius": 160,
+      "reliability": 0.75,
+      "doomsdayChance": 0.5,
+      "aiAggression": 54,
+      "aiDefence": 60
+    }
+  },
+  {
     "id": "agi",
     "image": "svg/agi.svg",
     "country": "AI",
+    "costume": {
+      "style": "suit",
+      "suit": "#59626a",
+      "shirt": "#14181b",
+      "tie": "#0fa39a"
+    },
     "stats": {
       "growth": 0.205,
       "maxRadius": 200,

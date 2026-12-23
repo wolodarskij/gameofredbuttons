@@ -18,6 +18,8 @@ the input, the sound, the pause and the flow between the screens.
   the whole blast. `shake()` shakes both cameras for `CAMERA.SHAKE_SECONDS`.
 - `views()`: the parts of the window that show a camera. One view (menu, Campaign), or two views
   (Two Players, AI Match): side by side in a wide window, side 1 above side 0 in a tall window.
+- `placeMaps()`: gives the war room the maps of the two sides, at the start and the end of a match and after a
+  change of the window size. The region of a leader is on the side of the view that the plate does not cover.
 - `render()`: draws each view with its scissor and viewport.
 - `frame()`: updates the war room, the match view, the menu demo button and the cameras, then renders.
   A fight with an open pause card gets no update.

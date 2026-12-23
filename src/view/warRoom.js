@@ -1,9 +1,9 @@
 // The war room: the floor, the long table with green felt, the ring lamp above it,
-// the situation map on the two end walls, and the lights.
+// the situation map on the two end walls, and the lights. In a match, each end wall shows the map of its leader.
 
 import * as THREE from "three";
 import { COLOR, ROOM } from "./look.js";
-import { feltTexture, mapTexture, blipPositions } from "./textures.js";
+import { feltTexture, mapTexture, leaderMapTexture, blipPositions } from "./textures.js";
 import { mulberry32 } from "../core/rng.js";
 
 // A fixed seed: the map looks the same in each session.
@@ -12,8 +12,11 @@ const BLIPS = 14;
 const RIM = 0.06;
 
 export class WarRoom {
-    constructor(scene) {
+    // maps: data/maps.json, the contours for each leader id.
+    constructor(scene, maps) {
         this.scene = scene;
+        this.maps = maps;
+        this.leaderMaps = new Map();
         this.root = new THREE.Group();
         scene.add(this.root);
         this.disposables = [];
@@ -84,9 +87,10 @@ export class WarRoom {
     buildMaps(track) {
         const random = mulberry32(MAP_SEED);
         this.mapTexture = track(mapTexture(random));
-        const material = track(new THREE.MeshStandardMaterial({
+        // The material of the wall behind each side. Side 0 sits at +z.
+        this.mapMaterials = [0, 1].map(() => track(new THREE.MeshStandardMaterial({
             map: this.mapTexture, emissive: 0xffffff, emissiveMap: this.mapTexture, emissiveIntensity: 0.55, roughness: 0.8
-        }));
+        })));
         const geometry = track(new THREE.PlaneGeometry(ROOM.MAP_WIDTH, ROOM.MAP_HEIGHT));
         this.blipMaterial = track(new THREE.MeshBasicMaterial({ color: COLOR.RED, transparent: true }));
         const blipGeometry = track(new THREE.CircleGeometry(0.035, 12));
@@ -94,7 +98,7 @@ export class WarRoom {
 
         // One map behind each end of the table.
         for (const end of [-1, 1]) {
-            const map = new THREE.Mesh(geometry, material);
+            const map = new THREE.Mesh(geometry, this.mapMaterials[end > 0 ? 0 : 1]);
             map.position.set(0, ROOM.MAP_Y, end * ROOM.WALL_Z);
             map.rotation.y = end > 0 ? Math.PI : 0;
             this.root.add(map);
@@ -110,6 +114,28 @@ export class WarRoom {
                 this.blips.push(mesh);
             }
         }
+    }
+
+    // The map of a leader, or the map of no real place for an id without contours.
+    leaderMap(id, placeX) {
+        if (!this.maps[id]) return this.mapTexture;
+        const key = id + placeX;
+        if (!this.leaderMaps.has(key)) {
+            const texture = leaderMapTexture(this.maps[id], placeX);
+            this.leaderMaps.set(key, texture);
+            this.disposables.push(texture);
+        }
+        return this.leaderMaps.get(key);
+    }
+
+    // Shows the map of each side on the wall behind it. ids: the ids of side 0 and side 1, or an empty list.
+    // places: the place of the region on each of the two maps, LEADER_MAP.LEFT or LEADER_MAP.RIGHT.
+    setMaps(ids, places) {
+        this.mapMaterials.forEach((material, side) => {
+            const texture = this.leaderMap(ids[side], places[side]);
+            material.map = texture;
+            material.emissiveMap = texture;
+        });
     }
 
     buildLights() {

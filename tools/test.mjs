@@ -100,6 +100,8 @@ check("last stage at full size", stageIndex(rules, 1) === rules.stages.length - 
     check("a win gives points", run.points === challenger.startPoints + challenger.pointsPerWin);
     check("the second tyrant is Putin", run.opponentId === "putin");
     run.recordWin();
+    check("the third tyrant is Xi", run.opponentId === "xi");
+    run.recordWin();
     run.recordWin();
     run.recordWin();
     check("the run ends after AGI", run.finished && run.opponentId === null);

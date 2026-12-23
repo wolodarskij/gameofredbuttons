@@ -16,6 +16,7 @@ The look of the overlay over the 3D war room.
   uses `rem`. Thus the overlay has the same part of the window at each window size.
 - A screen that is taller than the window scrolls from its top.
 - Small labels use the bold type face. The display face is for headings only, with a thin outline.
+- `.leader-row`, `.leader-card`: the leader choice. The five cards fit in one row of a wide window.
 - `.stats`: the stats of a button as a list of names and values.
 - `.plate-off`, `.plate-destroyed`: a plate of a button that cannot fire. `.hud-hidden`: the end screen is open.
 - `.controls`, `.control`: the Pause and Sound buttons. `.pause-card`: the pause card.

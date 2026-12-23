@@ -1,6 +1,6 @@
 {
     "id": "challenger",
-    "order": ["kim", "putin", "trump", "agi"],
+    "order": ["kim", "putin", "xi", "trump", "agi"],
     "startStats": {
         "growth": 0.098,
         "maxRadius": 120,
