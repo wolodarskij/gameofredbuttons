@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200">
+  <!-- The leader of the player: a peaked cap, a head with no face, and a uniform -->
+  <g fill="#800000">
+    <path d="M 48 50 C 48 26, 74 14, 100 14 C 126 14, 152 26, 152 50 C 152 58, 144 62, 136 64 L 64 64 C 56 62, 48 58, 48 50 Z" />
+    <path d="M 62 70 L 138 70 C 142 76, 142 80, 140 84 C 116 77, 84 77, 60 84 C 58 80, 58 76, 62 70 Z" />
+    <path d="M 66 88 C 86 82, 114 82, 134 88 C 136 116, 122 140, 100 140 C 78 140, 64 116, 66 88 Z" />
+    <path d="M 16 196 C 18 162, 42 150, 74 142 L 94 172 L 100 164 L 106 172 L 126 142 C 158 150, 182 162, 184 196 Z" />
+  </g>
+  <!-- cap badge and medals -->
+  <g fill="#faf7f2">
+    <circle cx="100" cy="40" r="8" />
+    <circle cx="136" cy="176" r="5" />
+    <circle cx="151" cy="176" r="5" />
+  </g>
+</svg>

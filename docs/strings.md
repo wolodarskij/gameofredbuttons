@@ -5,6 +5,11 @@
 ## Changed Entry
 
 - `ui.help.text` states that a red button needs about two minutes to reach full size. It also describes malfunctions, the dead hand, and the mouse and keyboard controls.
+- `ui.menu.campaign` and `ui.game.hint.campaign`: the Campaign mode.
+- `ui.campaign.*`: the requisition form, the tyrants, the results of a Campaign fight and the final victory.
+- `players.own`: the player's own leader. `name` ("Player") is the name when the player types none.
+
+`t()` in `js/strings.js` fills all `{placeholders}` in one pass. A placeholder in a typed name thus stays as the player typed it.
 
 ## Dependencies and Callers
 

@@ -15,6 +15,18 @@
 - `MALFUNCTION_TEXT`: `30`. The malfunction text stays on the leader label for 30 ticks.
 - `AI_JITTER`: `0.3`. `NuclearAI` varies its target fire chance up or down by up to half of this part.
 - `AI_MAX_TARGET`: `0.9`. `NuclearAI` caps its target at `0.9` of its full-size fire chance.
+- `PLAYER_NAME_MAX`: `20`. The longest name that the player can type.
+- `STAT_TOLERANCE`: `1e-9`. `CampaignRun` compares the sums of decimal gains with this tolerance.
+
+### `FORM`
+
+`FORM` holds the positions of the requisition form (`js/requisitionForm.js`) in stage units.
+
+### Campaign
+
+- `GAME_MODE.CAMPAIGN`: `1`. `DATA.CAMPAIGN`: the path of `data/campaign.json`.
+- `DATA.PLAYER_NAME_KEY`: the key of the typed name in `localStorage`.
+- `LAYOUT.NOTE_PANEL`, `NOTE_Y`, `END_MENU_SINGLE_Y`: the note and the single action of a Campaign end screen.
 
 ### `DEFAULT_STATS`
 

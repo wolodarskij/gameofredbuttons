@@ -7,7 +7,7 @@ A `Player` owns one `Button`, one leader picture (`avatar`), one name label, one
 
 `constructor(gameManager, button, nuclear, config, mirrored)`
 
-- `config`: `{ id, name, image, country, stats }`, one entry of `GameManager.players`.
+- `config`: `{ id, name, image, country, stats }`, one entry of `GameManager.players`, or the own leader that `GameManager.fightTyrant()` makes for the Campaign mode.
 - `mirrored`: when `true`, the constructor calls `mirrorAvatar()`. `HumanPlayer` and `NuclearAI` pass the value to `Player`.
 
 ## Mirrored leader picture

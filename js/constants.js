@@ -1,8 +1,8 @@
 // Game constants. Change game rules and layout here, not in the game files.
 
-const GAME_MODE = { ONE_PLAYER: 1, TWO_PLAYERS: 2, AI_MATCH: 3 };
+const GAME_MODE = { CAMPAIGN: 1, TWO_PLAYERS: 2, AI_MATCH: 3 };
 // String keys for each mode, used for ui.game.hint.<key>.
-const GAME_MODE_KEY = { 1: "onePlayer", 2: "twoPlayers", 3: "aiMatch" };
+const GAME_MODE_KEY = { 1: "campaign", 2: "twoPlayers", 3: "aiMatch" };
 
 const PLAYER_STATE = { DEAD: 0, ALIVE: 1, WINNER: 2 };
 
@@ -86,7 +86,6 @@ const LAYOUT = {
     CHOOSE_AVATAR_Y: 190,
     CHOOSE_AVATAR_PITCH: 290,
     CHOOSE_MARGIN: 80,
-    CHOOSE_WIDE_COUNT: 4,
     CHOOSE_RING_RADIUS: 64,
     CHOOSE_ACTION_Y: 560,
     CHOOSE_BACK_Y: 615,
@@ -96,8 +95,13 @@ const LAYOUT = {
     // In game
     GAME_TITLE_Y: 40,
     TITLE_PANEL: { x: 200, y: 8, w: 800, h: 64, r: 12 },
+    // Between the two leaders: the note of the end screen of a Campaign fight.
+    NOTE_PANEL: { x: 400, y: 80, w: 400, h: 76, r: 12 },
+    NOTE_Y: 118,
     END_MENU_Y: [400, 455],
-    END_PANEL: { x: 440, y: 362, w: 320, h: 130, r: 14 },
+    // The place of the only action after the final victory.
+    END_MENU_SINGLE_Y: 427,
+    END_PANEL: { x: 370, y: 362, w: 460, h: 130, r: 14 },
     STORY_X: 230,
     STORY_BOTTOM: 682,
     STORY_PANEL: { x: 200, w: 800, r: 10 },
@@ -108,6 +112,42 @@ const LAYOUT = {
     STORY_WRAP_CHARS: 84,
     STORY_INDENT: 20,
     PANEL_OPACITY: 0.88
+};
+
+// The requisition form of the Campaign mode, in stage units.
+const FORM = {
+    PANEL: { x: 40, y: 25, w: 700, h: 570, r: 14 },
+    LADDER_PANEL: { x: 760, y: 25, w: 400, h: 570, r: 14 },
+    TITLE_X: 390,
+    TITLE_Y: 65,
+    LEFT_X: 70,
+    AVATAR_Y: 105,
+    NAME_LABEL_Y: 122,
+    NAME_BOX: { x: 195, y: 138, w: 360, h: 48 },
+    MESSAGE_Y: 232,
+    POINTS_Y: 285,
+    ROW_Y: 350,
+    ROW_STEP: 68,
+    NOTE_OFFSET: 13,
+    VALUE_X: 480,
+    MINUS_X: 575,
+    LEVEL_X: 625,
+    PLUS_X: 675,
+    STEP_RADIUS: 18,
+    SUMMARY_Y: 560,
+    LADDER_X: 960,
+    RUNG_X: 785,
+    RUNG_Y: 110,
+    RUNG_STEP: 118,
+    RUNG_SIZE: 80,
+    RUNG_TEXT_X: 880,
+    RUNG_NAME_OFFSET: 16,
+    RUNG_STATE_OFFSET: 44,
+    RUNG_STATS_OFFSET: 56,
+    DISABLED_OPACITY: 0.35,
+    ACTION_Y: 645,
+    BACK_X: 240,
+    FIGHT_X: 820
 };
 
 const RULES = {
@@ -123,7 +163,11 @@ const RULES = {
     // Changes the target of the computer player by this part, up or down.
     AI_JITTER: 0.3,
     // The target of the computer player stays below this part of its best possible chance.
-    AI_MAX_TARGET: 0.9
+    AI_MAX_TARGET: 0.9,
+    // The longest name that the player can type. It fits above the button in the label font.
+    PLAYER_NAME_MAX: 20,
+    // A small tolerance for the sums of decimal gains in the Campaign mode.
+    STAT_TOLERANCE: 1e-9
 };
 
 // Per-player stats. data/players.json can override each value.
@@ -143,6 +187,8 @@ const DEFAULT_STATS = {
 const DATA = {
     STRINGS: "data/strings.json",
     PLAYERS: "data/players.json",
-    RANDOM_IMAGE: "svg/random.svg",
+    CAMPAIGN: "data/campaign.json",
+    // The key of the typed player name in localStorage.
+    PLAYER_NAME_KEY: "gameofredbuttons.playerName",
     NUCLEAR_IMAGE: "svg/nuclear-explosions.svg"
 };

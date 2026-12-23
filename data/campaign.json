@@ -1,0 +1,23 @@
+{
+  "id": "own",
+  "image": "svg/own.svg",
+  "country": "",
+  "order": ["kim", "putin", "trump", "agi"],
+  "startStats": {
+    "growth": 0.098,
+    "maxRadius": 120,
+    "reliability": 0.4,
+    "doomsdayChance": 0.3
+  },
+  "startPoints": 3,
+  "pointsPerWin": 3,
+  "gainPerPoint": {
+    "growth": 0.0224,
+    "reliability": 0.08,
+    "doomsdayChance": 0.15
+  },
+  "limits": {
+    "reliability": 1,
+    "doomsdayChance": 1
+  }
+}

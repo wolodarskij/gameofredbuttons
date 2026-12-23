@@ -30,6 +30,12 @@ class TextLabel {
         return this;
     }
 
+    // Starts the text at x. The default is a text centered on x.
+    alignLeft() {
+        this.label.attr("text-anchor", "start");
+        return this;
+    }
+
     // Makes a text label that changes color on hover and runs onClick on click.
     // A red dot appears left of the text on hover.
     static makeButton(paper, x, y, text, size, onClick) {

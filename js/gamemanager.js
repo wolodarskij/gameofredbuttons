@@ -2,9 +2,12 @@
 
 class GameManager {
     // players: array of { id, name, image, country, stats }, joined from data/players.json and data/strings.json.
-    constructor(paper, players) {
+    // campaignConfig: the object of data/campaign.json.
+    constructor(paper, players, campaignConfig) {
         this.paper = paper;
         this.players = players;
+        this.campaignConfig = campaignConfig;
+        this.run = null;
         this.speed = RULES.TICK_MS;
         this.game = false;
         this.mode = null;
@@ -35,14 +38,22 @@ class GameManager {
         return others[Math.floor(Math.random() * others.length)];
     }
 
+    // A match of two leaders of the roster: Two Players and AI Match.
     initGame(mode, playerIndex, player2Index) {
-        this.clearScreen();
-
         // Keep the request, not the result. A replay of a random match draws again.
         this.lastRequest = [mode, playerIndex, player2Index];
         if (player2Index === null || player2Index === undefined) {
             player2Index = this.randomOpponent(playerIndex);
         }
+
+        // Two players with the same leader: the second picture is the mirror image of the first.
+        const sameLeader = mode === GAME_MODE.TWO_PLAYERS && playerIndex === player2Index;
+        this.startMatch(mode, [this.players[playerIndex], this.players[player2Index]], sameLeader);
+    }
+
+    // Builds the match. configs: the leader of each side. sameLeader: mirrors the second picture.
+    startMatch(mode, configs, sameLeader) {
+        this.clearScreen();
 
         this.nuclear = [
             new NuclearBlast(this, LAYOUT.BLAST_X[0], LAYOUT.BLAST_Y, LAYOUT.BLAST_SIZE, LAYOUT.BLAST_SIZE),
@@ -58,15 +69,11 @@ class GameManager {
         this.shots = 0;
 
         const PLAYER_TYPES = {
-            [GAME_MODE.ONE_PLAYER]: [HumanPlayer, NuclearAI],
+            [GAME_MODE.CAMPAIGN]: [HumanPlayer, NuclearAI],
             [GAME_MODE.TWO_PLAYERS]: [HumanPlayer, HumanPlayer],
             [GAME_MODE.AI_MATCH]: [NuclearAI, NuclearAI]
         };
         const types = PLAYER_TYPES[mode];
-        const configs = [this.players[playerIndex], this.players[player2Index]];
-
-        // Two players with the same leader: the second picture is the mirror image of the first.
-        const sameLeader = mode === GAME_MODE.TWO_PLAYERS && playerIndex === player2Index;
 
         this.matchPlayers = [];
         for (let i = 0; i < 2; i++) {
@@ -82,6 +89,79 @@ class GameManager {
 
     clearScreen() {
         this.paper.clear();
+    }
+
+    showMainMenu() {
+        this.clearScreen();
+        this.menu.initMenu(this.players);
+    }
+
+    // ---- The Campaign mode: the player's own leader against each tyrant ----
+
+    startCampaign() {
+        this.run = new CampaignRun(this.campaignConfig);
+        this.showRequisition(t("ui.campaign.intro"));
+    }
+
+    // The screen before each fight.
+    showRequisition(message) {
+        this.clearScreen();
+        const tyrants = this.campaignConfig.order.map((id) => this.leader(id));
+        new RequisitionForm(this, this.run, tyrants, message, () => this.fightTyrant(), () => this.showMainMenu());
+    }
+
+    leader(id) {
+        return this.players.find((player) => player.id === id);
+    }
+
+    fightTyrant() {
+        const own = {
+            id: this.campaignConfig.id,
+            name: PlayerName.display(),
+            image: this.campaignConfig.image,
+            country: this.campaignConfig.country,
+            stats: Object.assign({}, DEFAULT_STATS, this.run.stats())
+        };
+        this.startMatch(GAME_MODE.CAMPAIGN, [own, this.leader(this.run.opponentId)], false);
+    }
+
+    // The end of a Campaign fight: the title, a note and the actions. A win brings the next tyrant.
+    // After a loss or a draw, the same tyrant waits again.
+    campaignResult(winner) {
+        const run = this.run;
+        const [own, tyrant] = this.matchPlayers;
+        const mainMenu = { label: t("ui.menu.mainMenu"), onClick: () => this.showMainMenu() };
+
+        if (winner !== own) {
+            return {
+                title: winner ? t("ui.campaign.lost", { name: tyrant.name }) : t("ui.game.draw"),
+                note: t("ui.campaign.lostNote", { name: tyrant.name }),
+                actions: [{ label: t("ui.campaign.retry"), onClick: () => this.fightTyrant() }, mainMenu]
+            };
+        }
+
+        run.recordWin();
+        if (run.finished) {
+            return { title: t("ui.campaign.victoryTitle"), note: t("ui.campaign.victoryText"), actions: [mainMenu] };
+        }
+        const message = t("ui.campaign.afterWin", { name: tyrant.name, points: this.campaignConfig.pointsPerWin });
+        return {
+            title: t("ui.campaign.won", { name: tyrant.name }),
+            note: message,
+            actions: [{ label: t("ui.campaign.continue"), onClick: () => this.showRequisition(message) }, mainMenu]
+        };
+    }
+
+    // The end of a match of Two Players or AI Match.
+    versusResult(winner) {
+        return {
+            title: winner ? t("ui.game.wins", { name: winner.name }) : t("ui.game.draw"),
+            note: null,
+            actions: [
+                { label: t("ui.menu.replay"), onClick: () => this.initGame(this.lastRequest[0], this.lastRequest[1], this.lastRequest[2]) },
+                { label: t("ui.menu.mainMenu"), onClick: () => this.showMainMenu() }
+            ]
+        };
     }
 
     // A button fired. Kills all other players. The second blast ends the game.
@@ -118,14 +198,19 @@ class GameManager {
 
     showEndScreen(winner) {
         this.hint.hide();
+        const result = this.mode === GAME_MODE.CAMPAIGN ? this.campaignResult(winner) : this.versusResult(winner);
 
         // A panel keeps the result readable over the explosions.
         TextLabel.makePanel(this.paper, LAYOUT.TITLE_PANEL);
         this.label.label.toFront();
-        this.label.setText(winner ? t("ui.game.wins", { name: winner.name }) : t("ui.game.draw"));
+        this.label.setText(result.title);
+        if (result.note) {
+            TextLabel.makePanel(this.paper, LAYOUT.NOTE_PANEL);
+            new TextLabel(this.paper, LAYOUT.CENTER_X, LAYOUT.NOTE_Y, result.note, TEXT_SIZE.SMALL).asBody(COLORS.INK);
+        }
 
         this.showStory();
-        this.endMenu();
+        this.endMenu(result.actions);
     }
 
     // Shows the match log above the lower edge. The panel grows with the number of lines.
@@ -145,16 +230,13 @@ class GameManager {
         this.story = new TextLabel(this.paper, LAYOUT.STORY_X, top + height / 2, lines.join("\n"), TEXT_SIZE.LOG).asLog();
     }
 
-    endMenu() {
+    // actions: one or two of { label, onClick }.
+    endMenu(actions) {
         TextLabel.makePanel(this.paper, LAYOUT.END_PANEL);
-        this.replay = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[0], t("ui.menu.replay"), TEXT_SIZE.MENU,
-            () => this.initGame(this.lastRequest[0], this.lastRequest[1], this.lastRequest[2]));
-
-        this.menuB = TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, LAYOUT.END_MENU_Y[1], t("ui.menu.mainMenu"), TEXT_SIZE.MENU,
-            () => {
-                this.clearScreen();
-                this.menu.initMenu(this.players);
-            });
+        const places = actions.length === 1 ? [LAYOUT.END_MENU_SINGLE_Y] : LAYOUT.END_MENU_Y;
+        actions.forEach((action, index) => {
+            TextLabel.makeButton(this.paper, LAYOUT.CENTER_X, places[index], action.label, TEXT_SIZE.MENU, action.onClick);
+        });
     }
 
     otherPlayer(player) {

@@ -21,9 +21,11 @@ function buildPlayers(playerConfigs) {
 
 window.onload = async function () {
     let players;
+    let campaign;
     try {
         await Strings.load(DATA.STRINGS);
         players = buildPlayers(await loadJson(DATA.PLAYERS));
+        campaign = await loadJson(DATA.CAMPAIGN);
     } catch (error) {
         console.error(error);
         // The string table did not load, so this is the one text that lives in code.
@@ -38,5 +40,5 @@ window.onload = async function () {
     const paper = Raphael(0, 0, "100%", "100%");
     paper.setViewBox(0, 0, LAYOUT.STAGE_WIDTH, LAYOUT.STAGE_HEIGHT, true);
 
-    new GameManager(paper, players);
+    new GameManager(paper, players, campaign);
 };

@@ -43,9 +43,12 @@ The file `.claude/launch.json` has the same server for the Claude preview tool.
 | `index.html` | Loads the scripts in the correct order. Keep the order. |
 | `data/strings.json` | All user-visible text. Keys are dot paths, for example `ui.menu.back`. |
 | `data/players.json` | Player configuration without text: `id`, `image`, `country`, `stats`. |
+| `data/campaign.json` | Campaign configuration without text: own leader, order of the tyrants, start stats, points, gains, limits. |
 | `js/constants.js` | Game modes, player states, keys, colors, fonts, type scale, layout and game rules. |
 | `js/strings.js` | Loads the string table. `t(key, params)` returns a text and fills `{placeholders}`. |
 | `js/textlabel.js` | `TextLabel` text element. `makeButton()` makes a clickable text, `makePanel()` a soft panel. `asBody()` and `asLog()` change the style. |
+| `js/playerName.js` | `PlayerName` the name that the player types. The browser keeps it in `localStorage`. |
+| `js/textinput.js` | `TextInput` a text field on the paper. |
 | `js/logger.js` | `Logger` match log. Records presses and writes the end-of-match story. |
 | `js/nuclearblast.js` | `NuclearBlast` explosion picture. |
 | `js/button.js` | `Button` the red button. Grows each tick. An invisible hit circle keeps the click target at least `BUTTON_HIT_MIN_RADIUS`. |
@@ -53,19 +56,24 @@ The file `.claude/launch.json` has the same server for the Claude preview tool.
 | `js/humanPlayer.js` | `HumanPlayer` uses mouse and keyboard. |
 | `js/nuclearAI.js` | `NuclearAI` computer player. |
 | `js/menu.js` | `Menu` main menu, player selection and help screen. |
+| `js/campaign.js` | `CampaignRun` the run of the Campaign mode: tyrants, points and upgrades. |
+| `js/requisitionForm.js` | `RequisitionForm` the screen before each Campaign fight: name field, upgrades, tyrants. |
 | `js/gamemanager.js` | `GameManager` builds a match, reacts to blasts and ends the match. |
 | `js/redbutton.js` | Entry point. Loads the JSON files, makes a paper that fills the window, then makes the `GameManager`. |
 | `3dpart/raphael.min.js` | Raphael SVG library. Do not change. |
-| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. `svg/random.svg` is the icon for the Random opponent. |
+| `svg/`, `img/`, `font/` | Pictures and the Strangelove font. `svg/own.svg` is the own leader of the player. |
 
 ## Game flow
 
-1. `redbutton.js` loads `strings.json` and `players.json`. It joins them into a player list.
-2. `Menu` shows the modes: One Player, Two Players, AI Match, How to play. The red button above the title pulses and explodes when clicked.
-   One Player: the user picks a leader, then the opponent. The opponent list has a Random choice, which is the default.
+1. `redbutton.js` loads `strings.json`, `players.json` and `campaign.json`. It joins the first two into a player list.
+2. `Menu` shows the modes: Campaign, Two Players, AI Match, How to play. The red button above the title pulses and explodes when clicked.
+   Campaign: the player leads an own leader against the four tyrants, one after the other. `RequisitionForm` comes
+   before the first fight and after each win. The player types a name there and spends points on growth, reliability
+   and dead hand. A loss or a draw starts the fight again against the same tyrant.
    Two Players: each player picks a leader.
 3. `GameManager.initGame(mode, playerIndex, player2Index)` makes two buttons, two blast areas and two players.
    When `player2Index` is not given, the opponent is random.
+   `GameManager.fightTyrant()` makes a Campaign match. Both use `GameManager.startMatch(mode, configs, sameLeader)`.
 4. Each `Button` grows `growth` pixels per tick. A tick is `RULES.TICK_MS` milliseconds.
 5. `Button.pressButton()` sinks the button, waits a short moment, then calls `Player.goingNuclear(radius)` and springs back.
    A fired button shows a white flash ring. A malfunction shakes the button and the face.
@@ -76,6 +84,7 @@ The file `.claude/launch.json` has the same server for the Claude preview tool.
 7. A killed player that was `ALIVE` uses the doomsday device with its `doomsdayChance`.
    The doomsday device presses the button one more time. It can turn a victory into a draw.
 8. `GameManager.endGame()` shows the winner or the draw text, the story from `Logger`, and the Replay and Main Menu buttons.
+   A Campaign fight has its own title, note and actions (`GameManager.campaignResult()`).
 
 ## Game rules and numbers
 
@@ -99,16 +108,16 @@ All numbers are in `js/constants.js`.
   - `aiAggression`: the fire chance in percent that satisfies the computer player.
     `aiDefence`: the enemy fire chance in percent that makes the computer player press immediately.
 - The player selection screen shows `players.<id>.description` and the stats line `ui.menu.stats`.
-- A selection screen gets its columns from `Menu.rosterChoices()`. `Menu.randomChoice()` adds the Random column,
-  which has the value null. `GameManager.initGame()` makes the choice when the opponent is null.
-  More than `LAYOUT.CHOOSE_WIDE_COUNT` columns give a smaller column width and the `TEXT_SIZE.TINY` font.
+- A selection screen gets its columns from `Menu.rosterChoices()`.
+- Campaign numbers come from `data/campaign.json`: start stats, `startPoints` (3), `pointsPerWin` (3), `gainPerPoint`, `limits`.
+- The own name is at most `RULES.PLAYER_NAME_MAX` (20) characters. An empty name gives `players.own.name` ("Player").
 - Replay repeats the request, not the result (`GameManager.lastRequest`). A replay of a random match draws again.
 - In a match, each side shows the leader at the top (`LAYOUT.PLAYER_AVATAR_Y`), then the name, then the
   current fire chance (`ui.game.fireChance`). The button is below them (`LAYOUT.BUTTON_Y`), clear of the face.
   The face does not move or change size while the button grows.
 - A control hint for the mode (`ui.game.hint.<mode>`) sits between the two leaders during play.
 - Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode.
-- Modes: `GAME_MODE.ONE_PLAYER` (1), `GAME_MODE.TWO_PLAYERS` (2), `GAME_MODE.AI_MATCH` (3).
+- Modes: `GAME_MODE.CAMPAIGN` (1), `GAME_MODE.TWO_PLAYERS` (2), `GAME_MODE.AI_MATCH` (3).
 - Player states: `PLAYER_STATE.DEAD` (0), `ALIVE` (1), `WINNER` (2).
 
 ## Match log and story
