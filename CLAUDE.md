@@ -62,13 +62,13 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `data/strings.json` | All user-visible text. Keys are dot paths, for example `ui.menu.back`. |
 | `data/players.json` | Leader configuration without text: `id`, `image`, `country`, `stats`. |
 | `data/rules.json` | Game rules and numbers: tick, fire exponent, cooldown, computer player, default stats, growth stages. |
-| `data/challenger.json` | The Challenger: order of the tyrants, start stats, points, gain per point, limits. |
+| `data/challenger.json` | The Campaign: order of the tyrants, start stats, points, gain per point, limits. |
 | `src/core/` | The rules of the game. No DOM, no three.js, no `Math.random`. |
 | `src/core/rng.js` | `RandomStreams`: seeded named random streams. |
 | `src/core/rules.js` | Fire chance, size part, growth stage, full size time. |
 | `src/core/match.js` | `Match`: one match of two sides, driven by ticks. Takes presses, emits events, keeps a log. |
 | `src/core/ai.js` | `aiWantsPress()`: the decision of the computer player. |
-| `src/core/campaign.js` | `ChallengerRun`: the run of The Challenger, points and upgrades. |
+| `src/core/campaign.js` | `ChallengerRun`: the run of the Campaign, points and upgrades. |
 | `src/core/story.js` | `buildStory()`: the match log as end screen lines. |
 | `src/view/` | The three.js view and the DOM overlay. It holds no game rule. |
 | `src/view/app.js` | `App`: renderer, render loop, cameras, input, flow between the screens. |
@@ -81,6 +81,7 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 | `src/view/hud.js` | `Hud`: the brass plates during a fight. |
 | `src/view/controls.js` | `Controls`: the Pause and Sound buttons. |
 | `src/view/sound.js` | `Sound`: the sound effects, made with the Web Audio API. The game has no sound files. |
+| `src/view/playerName.js` | The name that the player types, kept in `localStorage`. |
 | `src/view/look.js` | Visual constants: colors, sizes, positions, animation times. |
 | `src/main.js` | Entry point. Loads the JSON files and makes the `App`. |
 | `editor.html`, `editor.bat` | The editors of the texts and the rules. `editor.bat` starts the editor server and opens the page. |
@@ -94,13 +95,15 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
 ## Game flow
 
 1. `main.js` loads the four JSON files. It joins `players.json` with the names in `strings.json`.
-2. The main menu shows The Challenger, Two Players, AI Match and How to play. A demo button in the middle of the
+2. The main menu shows Campaign, Two Players, AI Match and How to play. A demo button in the middle of the
    table grows through all stages again and again.
-3. The Challenger: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Trump, AGI).
+3. Campaign: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Trump, AGI).
    The camera is first person, behind the own button. The tyrant sits at the other end of the table.
    - A requisition form comes before the first fight and after each win. The player spends points on growth,
      reliability and dead hand. A point can be taken back on the same form, not later.
      The max size takes no points, because a larger max size only makes a button slower.
+   - The player types their own name on the form. The fight and the story show it. The browser keeps it.
+     An empty field gives `players.challenger.name` ("Player").
    - A loss or a draw starts the fight again against the same tyrant. Beaten tyrants stay beaten.
    - The run ends after AGI.
 4. Two Players: each player picks a leader. AI Match: the leaders are drawn from the `draw` stream.
@@ -161,6 +164,7 @@ The challenger has its own lists under `players.challenger`.
 
 - Put all user-visible text in `data/strings.json`. Do not write text in JavaScript files.
 - Get text with `t("key")` or `t("key", { name: value })` from `src/view/strings.js`.
+- Do not use the word "Challenger" in the text of the game. It is only the name of the own leader in the code.
 - Put all text of one player under `players.<id>` in `strings.json`.
 - Put player configuration without text in `data/players.json`. Put rule numbers in `data/rules.json`.
 - `src/core/` imports nothing from `src/view/` and no three.js. It touches no DOM and never calls `Math.random`.

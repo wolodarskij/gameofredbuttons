@@ -1,4 +1,4 @@
-// The run of The Challenger: the order of the tyrants, the points and the upgrades of the button.
+// The run of the Campaign: the order of the tyrants, the points and the upgrades of the button.
 // config is the object of data/challenger.json.
 
 // The stats that a point can raise. The max size is not one of them: the fire chance comes from the

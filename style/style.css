@@ -1,4 +1,4 @@
-/* Game of Red Buttons: The Challenger.
+/* Game of Red Buttons.
    The 3D war room fills the window. Paper cards, brass plates and a teletype tape lie over it. */
 
 :root {
@@ -143,7 +143,6 @@ button:focus-visible {
 
 /* The display face has thin strokes. An outline in the text color makes them heavier. */
 .title,
-.subtitle,
 .card-title,
 .menu-label,
 .screen-title,
@@ -237,14 +236,6 @@ button:focus-visible {
     margin: 0;
     max-width: 9ch;
     text-shadow: 0 3px 0 #000;
-}
-
-.masthead .subtitle {
-    font-family: var(--display);
-    font-size: var(--step-heading);
-    color: var(--brass-light);
-    margin: 0.3rem 0 0;
-    letter-spacing: 0.08em;
 }
 
 #screen.screen-menu > :first-child { margin-top: 0; }
@@ -453,6 +444,31 @@ button:focus-visible {
     width: min(36rem, 100%);
     box-sizing: border-box;
     transform: rotate(-0.6deg);
+}
+
+.form-name {
+    display: grid;
+    gap: 0.2rem;
+    max-width: 24rem;
+    margin-bottom: 0.7rem;
+    font-size: var(--step-small);
+    color: var(--muted);
+}
+
+.form-name input {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 0.35rem 0.5rem;
+    border: 1px solid var(--muted);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink);
+    font: bold var(--step-label) var(--type);
+}
+
+.form-name input:focus-visible {
+    outline: 2px solid var(--red);
+    outline-offset: 1px;
 }
 
 .form-about {

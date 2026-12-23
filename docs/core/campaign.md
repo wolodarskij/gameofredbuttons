@@ -4,7 +4,7 @@ Path: `src/core/campaign.js`
 
 ## Function
 
-The run of The Challenger: the next tyrant, the points and the upgrade levels of the challenger's button.
+The run of the Campaign: the next tyrant, the points and the upgrade levels of the challenger's button.
 
 ## Members
 

@@ -16,7 +16,7 @@ the input, the sound, the pause and the flow between the screens.
 - `placeSeatCameras()`: puts the two cameras on their seats at the start of each match.
   `blowBack(index)`: the side died, and its camera moves back and up in `CAMERA.AWAY_SECONDS`, so the view shows
   the whole blast. `shake()` shakes both cameras for `CAMERA.SHAKE_SECONDS`.
-- `views()`: the parts of the window that show a camera. One view (menu, The Challenger), or two views
+- `views()`: the parts of the window that show a camera. One view (menu, Campaign), or two views
   (Two Players, AI Match): side by side in a wide window, side 1 above side 0 in a tall window.
 - `render()`: draws each view with its scissor and viewport.
 - `frame()`: updates the war room, the match view, the menu demo button and the cameras, then renders.
@@ -31,6 +31,7 @@ the input, the sound, the pause and the flow between the screens.
 - `pointerdown` presses the picked button. `pointermove` sets the hover look and the cursor.
 - Keys: SPACE presses side 0. ENTER presses side 1 in Two Players. ESC opens and closes the pause card.
   M turns the sound off and on. A held key does not repeat.
+- A key that the player types in the name field is no key of the game.
 - `fightRuns()`: a match exists, has no end yet and has no pause. Only then a press counts.
 
 ## Sound and pause
@@ -47,7 +48,7 @@ the input, the sound, the pause and the flow between the screens.
 | `showMenu()` | Main menu with the demo button. |
 | `startChallenger()` | Makes a `ChallengerRun`, then the requisition form. |
 | `showRequisition(message)` | Requisition form and tyrant ladder. |
-| `fightChallenger()` | A fight against the next tyrant, first person, the challenger presses. |
+| `fightChallenger()` | A fight against the next tyrant, first person, the challenger presses. Its name comes from `playerName()`. |
 | `challengerEnd()` | Win: points and next form, or the final victory. Loss or draw: fight the same tyrant again. |
 | `chooseTwoPlayers()` | Leader choice for Player 1, then Player 2. |
 | `startAiMatch()` | Two different leaders from the `draw` stream. |

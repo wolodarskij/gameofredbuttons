@@ -1,4 +1,4 @@
-// Headless runs of The Challenger with bots and no renderer.
+// Headless runs of the Campaign with bots and no renderer.
 // Usage: node tools/play.mjs --seed 42
 //        node tools/play.mjs --seeds 100      (seeds 1 to 100, a summary)
 // The bot spends the points in turn on growth, reliability and dead hand.
@@ -43,7 +43,7 @@ export function playFight(stats0, stats1, streams) {
     return match;
 }
 
-// Plays one run of The Challenger. Returns { won, fights, ticks, losses }.
+// Plays one run of the Campaign. Returns { won, fights, ticks, losses }.
 export function playRun(seed) {
     const streams = new RandomStreams(seed);
     const run = new ChallengerRun(challenger);

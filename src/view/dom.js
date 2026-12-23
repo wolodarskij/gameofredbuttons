@@ -19,6 +19,21 @@ export function action(className, text, onClick) {
     return button;
 }
 
+// Makes a text field with its label. onInput(text) runs after each change.
+export function field(className, labelText, value, placeholder, maxLength, onInput) {
+    const label = el("label", className);
+    const input = el("input");
+    input.type = "text";
+    input.value = value;
+    input.placeholder = placeholder;
+    input.maxLength = maxLength;
+    input.autocomplete = "off";
+    input.spellcheck = false;
+    input.addEventListener("input", () => onInput(input.value));
+    label.append(el("span", null, labelText), input);
+    return label;
+}
+
 // Puts each line of a text in its own block, so that "\n" in a string gives a new line.
 export function lines(className, text) {
     const block = el("div", className);

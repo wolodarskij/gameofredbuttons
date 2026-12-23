@@ -1,5 +1,5 @@
 // The application: one renderer, one render loop, the war room, the cameras, the input, the sound and
-// the flow between the screens: main menu, The Challenger, Two Players, AI Match and How to play.
+// the flow between the screens: main menu, Campaign, Two Players, AI Match and How to play.
 
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -14,6 +14,7 @@ import { Controls } from "./controls.js";
 import { Sound } from "./sound.js";
 import { glowTexture, cloudTexture } from "./textures.js";
 import { t } from "./strings.js";
+import { playerName } from "./playerName.js";
 import { CAMERA, DEMO, ROOM } from "./look.js";
 
 export const MODE = { CHALLENGER: "challenger", TWO_PLAYERS: "twoPlayers", AI_MATCH: "aiMatch" };
@@ -258,7 +259,8 @@ export class App {
     }
 
     onKeyDown(event) {
-        if (event.repeat) return;
+        // A key that the player types in the name field is no key of the game.
+        if (event.repeat || event.target instanceof HTMLInputElement) return;
         if (event.key.toLowerCase() === KEY.MUTE) {
             this.toggleSound();
             return;
@@ -353,7 +355,7 @@ export class App {
         return this.players.find((player) => player.id === id);
     }
 
-    // ---- The Challenger ----
+    // ---- Campaign: the challenger is the own leader of the player ----
 
     startChallenger() {
         this.run = new ChallengerRun(this.challengerConfig);
@@ -364,8 +366,8 @@ export class App {
         this.endMatch();
         this.startDemo();
         const tyrants = this.challengerConfig.order.map((id) => this.player(id));
-        const about = t("players." + this.challengerConfig.id + ".description");
-        this.screens.requisition(this.run, tyrants, about, message, () => this.fightChallenger(), () => this.showMenu());
+        const text = "players." + this.challengerConfig.id;
+        this.screens.requisition(this.run, tyrants, t(text + ".name"), t(text + ".description"), message, () => this.fightChallenger(), () => this.showMenu());
     }
 
     fightChallenger() {
@@ -373,7 +375,7 @@ export class App {
         const tyrant = this.player(run.opponentId);
         const challenger = {
             id: this.challengerConfig.id,
-            name: t("players." + this.challengerConfig.id + ".name"),
+            name: playerName(this.challengerConfig.id),
             image: null,
             stats: makeStats(this.rules, run.stats()),
             ai: false,

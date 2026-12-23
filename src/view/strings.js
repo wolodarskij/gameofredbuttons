@@ -29,9 +29,8 @@ export function t(key, params) {
     let text = lookup(key);
     if (typeof text !== "string") return text;
     if (params) {
-        for (const name in params) {
-            text = text.split("{" + name + "}").join(params[name]);
-        }
+        // One pass, so that a placeholder in a value, such as a typed name, stays as it is.
+        text = text.replace(/\{(\w+)\}/g, (match, name) => Object.hasOwn(params, name) ? params[name] : match);
     }
     return text;
 }

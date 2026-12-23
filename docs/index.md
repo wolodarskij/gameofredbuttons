@@ -13,7 +13,7 @@ The game is a three.js browser game with vanilla JavaScript ES modules. `index.h
 | `docs/core/rules.md` | `src/core/rules.js`: fire chance and growth stages |
 | `docs/core/match.md` | `src/core/match.js`: one match |
 | `docs/core/ai.md` | `src/core/ai.js`: the computer player |
-| `docs/core/campaign.md` | `src/core/campaign.js`: the run of The Challenger |
+| `docs/core/campaign.md` | `src/core/campaign.js`: the run of the Campaign |
 | `docs/core/story.md` | `src/core/story.js`: the story of a match |
 | `docs/view/app.md` | `src/view/app.js`: renderer, loop, input, flow |
 | `docs/view/matchView.md` | `src/view/matchView.js`: a match in the 3D view |
@@ -22,6 +22,7 @@ The game is a three.js browser game with vanilla JavaScript ES modules. `index.h
 | `docs/view/blast.md` | `src/view/blast.js`: the nuclear blast |
 | `docs/view/warRoom.md` | `src/view/warRoom.js`: the room, the table and the lights |
 | `docs/view/screens.md` | `src/view/screens.js`: the overlay screens |
+| `docs/view/playerName.md` | `src/view/playerName.js`: the name that the player types |
 | `docs/view/hud.md` | `src/view/hud.js`: the display during a fight |
 | `docs/view/sound.md` | `src/view/sound.js`: the sound effects |
 | `docs/view/controls.md` | `src/view/controls.js`: the Pause and Sound buttons |

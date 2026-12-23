@@ -15,13 +15,14 @@ The visual constants. Used by all view modules.
 | `LEADER` | Chair, body, arms, photo card, movements. |
 | `BLAST` | Time, sizes, number of cloud balls and embers, light. |
 | `TIMING` | Milliseconds: end screen delay, focus delay, status text, tick limit per frame. |
+| `PLAYER_NAME` | The longest name and the key of the typed name in `localStorage`. |
 | `TEXTURE` | The sizes of the canvas textures. |
 
 ## `src/view/strings.js`
 
 - `loadStrings(url)`: loads `data/strings.json`.
 - `lookup(key)`: the raw value of a dot key. A missing key gives a console warning and returns the key.
-- `t(key, params)`: the text of a key with `{placeholders}` filled.
+- `t(key, params)`: the text of a key with `{placeholders}` filled in one pass. A placeholder in a typed name stays as it is.
 
 Used by `src/main.js`, `app.js`, `matchView.js`, `screens.js`, `hud.js`, `controls.js`.
 
@@ -29,6 +30,7 @@ Used by `src/main.js`, `app.js`, `matchView.js`, `screens.js`, `hud.js`, `contro
 
 - `el(tag, className, text)`: makes an element. The text goes in as text.
 - `action(className, text, onClick)`: makes a `<button>`.
+- `field(className, labelText, value, placeholder, maxLength, onInput)`: makes a text field with its label.
 - `lines(className, text)`: one paragraph for each line of a text.
 
 Used by `screens.js`, `hud.js` and `controls.js`.

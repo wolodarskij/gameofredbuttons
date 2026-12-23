@@ -2,10 +2,11 @@
 // Each screen is a DOM tree in #screen over the 3D view. The text comes from data/strings.json.
 
 import { t } from "./strings.js";
-import { el, action, lines } from "./dom.js";
+import { el, action, field, lines } from "./dom.js";
+import { typedName, setTypedName } from "./playerName.js";
 import { UPGRADE_STATS } from "../core/campaign.js";
 import { fullSizeTicks } from "../core/rules.js";
-import { TIMING } from "./look.js";
+import { PLAYER_NAME, TIMING } from "./look.js";
 
 export class Screens {
     constructor(root, rules) {
@@ -52,7 +53,6 @@ export class Screens {
     mainMenu(handlers) {
         const head = el("header", "masthead");
         head.appendChild(el("h1", "title", t("ui.title")));
-        head.appendChild(el("p", "subtitle", t("ui.subtitle")));
 
         const card = this.card("menu-card");
         card.appendChild(this.stamp(t("ui.menu.stamp")));
@@ -132,8 +132,9 @@ export class Screens {
         this.show("screen-choose", [heading, row, bar]);
     }
 
-    // The requisition form of The Challenger. run: a ChallengerRun. tyrants: the players in run order.
-    requisition(run, tyrants, about, message, onFight, onBack) {
+    // The requisition form of the Campaign. run: a ChallengerRun. tyrants: the players in run order.
+    // defaultName: the name of the player when the name field is empty.
+    requisition(run, tyrants, defaultName, about, message, onFight, onBack) {
         const floor = run.snapshot();
         const perSecond = 1000 / this.rules.tickMs;
         const format = {
@@ -144,6 +145,8 @@ export class Screens {
 
         const card = this.card("form-card", t("ui.challenger.requisition"));
         card.appendChild(this.stamp(t("ui.menu.stamp")));
+        card.appendChild(field("form-name", t("ui.challenger.yourName"), typedName(), defaultName,
+            PLAYER_NAME.MAX, setTypedName));
         card.appendChild(lines("form-about", about));
         card.appendChild(el("p", "form-message", message));
 

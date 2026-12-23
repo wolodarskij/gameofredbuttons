@@ -49,9 +49,9 @@ tyrants) have their own fields. A missing `unit` shows no unit. The unit names a
 
 ## `data/strings.json`
 
-All user-visible text. New keys of The Challenger:
+All user-visible text. Keys of the Campaign and the screens:
 
-- `ui.subtitle`, `ui.menu.*Note`, `ui.menu.stamp`, `ui.menu.selected`, `ui.menu.retry`.
+- `ui.menu.*Note`, `ui.menu.stamp`, `ui.menu.selected`, `ui.menu.retry`.
 - `ui.help.title`, `ui.help.text`.
 - `ui.challenger.*`: the requisition form, the tyrant ladder, the results and the final victory.
 - `ui.game.you`, `ui.game.player`, `ui.game.cooldown`, `ui.game.hint.challenger`.
@@ -61,7 +61,8 @@ All user-visible text. New keys of The Challenger:
 - `ui.story.doomsdaySilent`: the story line of a dead hand that made no press.
 - `ui.pause.*`: the pause card. `ui.sound.*`: the sound button.
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
-- `players.challenger`: name, description, malfunction and success reasons of the challenger.
+- `ui.challenger.yourName`: the label of the name field.
+- `players.challenger`: name ("Player", when the player types none), description, malfunction and success reasons of the challenger.
   The challenger is the leader of a young nuclear country and none of the four tyrants of `data/players.json`.
   `players.challenger.description`, `ui.challenger.intro`, `ui.menu.challengerNote` and the help text `ui.help.text` say this to the player.
 - `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the

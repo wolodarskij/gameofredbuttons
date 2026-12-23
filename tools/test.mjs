@@ -86,7 +86,7 @@ check("last stage at full size", stageIndex(rules, 1) === rules.stages.length - 
     check("the button grows again after the cooldown", match.sides[0].phase === BUTTON_PHASE.GROWING && match.sides[0].radius === rules.minRadius + 1);
 }
 
-// The run of The Challenger.
+// The run of the Campaign.
 {
     const run = new ChallengerRun(challenger);
     check("the first tyrant is Kim", run.opponentId === "kim");

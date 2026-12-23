@@ -181,6 +181,12 @@ export const BLAST = {
     LIGHT: 60
 };
 
+// The typed name of the player. The 2D game uses the same key and the same length.
+export const PLAYER_NAME = {
+    MAX: 20,
+    STORAGE_KEY: "gameofredbuttons.playerName"
+};
+
 // Milliseconds.
 export const TIMING = {
     END_SCREEN_DELAY: 2400,
