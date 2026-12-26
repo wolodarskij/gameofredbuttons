@@ -219,6 +219,8 @@ export const TIMING = {
     // The end screen takes the keyboard focus after this time, so that a late press starts nothing.
     END_FOCUS_DELAY: 1200,
     STATUS_TEXT: 3000,
+    // The reason of a malfunction is a sentence, so it stays longer than the other status texts.
+    STATUS_REASON: 7000,
     MAX_TICKS_PER_FRAME: 10
 };
 

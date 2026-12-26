@@ -32,6 +32,8 @@ export class App {
         this.players = data.players;
         this.challengerConfig = data.challenger;
         this.streams = new RandomStreams(data.seed);
+        // Player id -> the malfunction reasons that no fight has shown yet.
+        this.unusedReasons = new Map();
         this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
         this.renderer = new THREE.WebGLRenderer({ antialias: true });

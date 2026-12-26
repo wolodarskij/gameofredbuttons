@@ -38,11 +38,10 @@
       },
       "wins": "{name} wins",
       "you": "You",
-      "cooldown": "Button dead. Restart in {seconds} s",
       "player": "Player {n}",
       "fireChanceNone": "Fire chance --",
       "state": {
-        "cooldown": "Dead",
+        "cooldown": "Dead: {seconds} s",
         "fired": "Fired",
         "destroyed": "Destroyed"
       },
@@ -309,7 +308,19 @@
         "the batteries were not included",
         "the launch crew was on a training course about launches",
         "the button needs an update and the update needs a reboot",
-        "the silo door was painted shut for the inspection"
+        "the silo door was painted shut for the inspection",
+        "the launch signal took the scenic route",
+        "the ignition works on weekdays only",
+        "a mouse ate the cable under the button",
+        "the safety lock was the only part that worked",
+        "the fuel tank was full of good intentions",
+        "the relay closed for lunch",
+        "the launch computer wanted a password, and nobody had written it down",
+        "the last good fuse is in the office kettle",
+        "the control lamp said yes, the missile said no",
+        "the contact under the button was held in place by chewing gum",
+        "the countdown stopped at three, nobody remembered what comes next",
+        "the system went to standby and took the crew with it"
       ],
       "successReasons": [
         "the requisition paid off",

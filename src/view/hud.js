@@ -59,7 +59,7 @@ export class Hud {
             view.plate.classList.toggle("plate-destroyed", off === OFF.DESTROYED);
             if (off) {
                 view.chance.textContent = t("ui.game.fireChanceNone");
-                view.stage.textContent = t("ui.game.state." + off);
+                view.stage.textContent = t("ui.game.state." + off, { seconds: Math.ceil(side.cooldown * rules.tickMs / 1000) });
                 view.fill.style.width = "0";
                 view.lastStage = 0;
             } else if (side.phase === BUTTON_PHASE.GROWING) {
@@ -77,13 +77,7 @@ export class Hud {
                 view.lastStage = stage;
             }
 
-            if (now <= view.statusUntil) return;
-            if (off === OFF.COOLDOWN) {
-                view.status.textContent = t("ui.game.cooldown", { seconds: Math.ceil(side.cooldown * rules.tickMs / 1000) });
-                view.status.className = "status dim";
-            } else {
-                view.status.textContent = "";
-            }
+            if (now > view.statusUntil) view.status.textContent = "";
         });
     }
 

@@ -873,7 +873,17 @@ button:focus-visible {
 .status.bad,
 .status.alarm { color: var(--red-dark); }
 .status.good { color: #0f4a1f; }
-.status.dim { color: #4a3a18; font-weight: normal; text-transform: none; }
+
+/* The reason of a malfunction: a sentence on some lines. It does not make the plate wider. */
+.status.reason {
+    width: 0;
+    min-width: 100%;
+    font-size: var(--step-body);
+    line-height: 1.25;
+    text-transform: none;
+}
+
+.status.reason::first-letter { text-transform: uppercase; }
 
 .status.alarm {
     animation: blink 0.4s steps(2) infinite;

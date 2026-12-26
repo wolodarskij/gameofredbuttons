@@ -2,7 +2,7 @@
 // It drives the match with ticks, sends the presses, and shows the events.
 
 import * as THREE from "three";
-import { Match, BUTTON_PHASE } from "../core/match.js";
+import { Match, BUTTON_PHASE, SIDE_STATE } from "../core/match.js";
 import { buildStory } from "../core/story.js";
 import { ButtonModel } from "./buttonModel.js";
 import { LeaderModel } from "./leaderModel.js";
@@ -31,6 +31,8 @@ export class MatchView {
         this.endAt = null;
         this.story = null;
         this.blasts = [];
+        // The key of a reason list -> the reasons that this fight has shown. The story uses the same ones.
+        this.shownReasons = new Map();
 
         this.match = new Match(this.rules, setup.sides.map((side) => ({ id: side.id, stats: side.stats, ai: side.ai })), app.streams);
         this.stages = setup.sides.map(() => 0);
@@ -123,7 +125,7 @@ export class MatchView {
                     sound.malfunction(event.side);
                     if (leader) leader.flinch();
                     this.stages[event.side] = 0;
-                    this.hud.status(event.side, t("ui.game.buttonTooSmall"), "bad", this.clock + TIMING.STATUS_TEXT);
+                    this.showMalfunction(event.side);
                     break;
                 case "restart":
                     button.restart();
@@ -146,6 +148,31 @@ export class MatchView {
         }
     }
 
+    // Shows why the button of a side malfunctioned.
+    // The end screen comes soon after a failed dead hand press, so that press gets the short text.
+    showMalfunction(index) {
+        const reason = this.match.sides[index].state === SIDE_STATE.DEAD ? null : this.nextReason(this.setup.sides[index].id);
+        if (reason === null) {
+            this.hud.status(index, t("ui.game.buttonTooSmall"), "bad", this.clock + TIMING.STATUS_TEXT);
+        } else {
+            this.hud.status(index, reason, "bad reason", this.clock + TIMING.STATUS_REASON);
+        }
+    }
+
+    // Draws a malfunction reason of a player, or returns null when the player has none.
+    // A reason comes again only after all the other reasons of that player.
+    nextReason(id) {
+        const key = "players." + id + ".malfunctionReasons";
+        const reasons = lookup(key);
+        if (!Array.isArray(reasons) || reasons.length === 0) return null;
+        let unused = this.app.unusedReasons.get(id) || [];
+        if (unused.length === 0) unused = reasons;
+        const reason = this.app.streams.pick("caption", unused);
+        this.app.unusedReasons.set(id, unused.filter((item) => item !== reason));
+        this.shownReasons.set(key, (this.shownReasons.get(key) || []).concat(reason));
+        return reason;
+    }
+
     kill(index) {
         this.buttons[index].remove();
         if (this.leaders[index]) this.leaders[index].die();
@@ -162,7 +189,8 @@ export class MatchView {
         this.hud.hideHint();
         this.app.fightOver();
         const names = this.setup.sides.map((side) => ({ id: side.id, name: side.name }));
-        this.story = buildStory(this.match.log, names, t, lookup, this.app.streams);
+        const list = (key) => this.shownReasons.get(key) || lookup(key);
+        this.story = buildStory(this.match.log, names, t, list, this.app.streams);
         this.endAt = this.clock + TIMING.END_SCREEN_DELAY;
     }
 

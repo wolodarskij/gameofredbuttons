@@ -148,7 +148,7 @@ All numbers are in `data/rules.json` and `data/challenger.json`.
   dead hand, and `limits` for the chances.
 - The display shows a button that cannot fire with "Fire chance --" and its state: Dead (cooldown), Fired or Destroyed.
 - Each screen shows the stats of a button with the names of `ui.stats` (`Screens.statsBlock()`).
-- Each system draws from its own named stream: `fire`, `doomsday`, `ai`, `story`, `draw`.
+- Each system draws from its own named stream: `fire`, `doomsday`, `ai`, `story`, `draw`, `caption`.
 - Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode. ESC pauses a fight. M turns the sound off and on.
 
 ## Match log and story
@@ -157,7 +157,9 @@ All numbers are in `data/rules.json` and `data/challenger.json`.
 A dead hand that made no press has its own story line (`ui.story.doomsdaySilent`).
 `buildStory()` converts them into lines. The sentences come from `ui.story.*` in `strings.json`.
 Consecutive failed presses of one side become one line with a count.
-A failed press takes a random phrase from `players.<id>.malfunctionReasons`. A press that fires takes one from
+A malfunction shows a random phrase from `players.<id>.malfunctionReasons` on the plate of that side. No phrase
+comes again before all the others of that player. The story uses the phrases that the fight showed.
+A failed dead hand press shows `ui.game.buttonTooSmall`. A press that fires takes a phrase from
 `players.<id>.successReasons`. When a list is empty, the story uses `ui.story.genericReason` or `ui.story.genericSuccess`.
 The challenger has its own lists under `players.challenger`.
 

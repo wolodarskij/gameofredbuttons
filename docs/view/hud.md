@@ -28,7 +28,7 @@ No plate covers a button or a leader.
 | --- | --- | --- |
 | `destroyed` | The side is dead. | `ui.game.fireChanceNone`, `ui.game.state.destroyed`, an empty meter, a grey plate. |
 | `fired` | The button fired. | `ui.game.fireChanceNone`, `ui.game.state.fired`, an empty meter. |
-| `cooldown` | After a malfunction. | `ui.game.fireChanceNone`, `ui.game.state.cooldown`, an empty meter, the seconds to the restart. |
+| `cooldown` | After a malfunction. | `ui.game.fireChanceNone`, `ui.game.state.cooldown` with the seconds to the restart, an empty meter. |
 
 A button with a press that has no result yet keeps its last values.
 
@@ -36,7 +36,8 @@ A button with a press that has no result yet keeps its last values.
 
 - `update(match, rules, now)`: reads the match each frame. `now` is the fight clock in milliseconds,
   which stops during a pause. A new stage flashes the stage name.
-- `status(index, text, kind, until)`: a status text such as "Button too small!".
+- `status(index, text, kind, until)`: a status text such as "Button too small!". The kind `bad reason` is
+  a sentence in normal case that wraps inside the plate.
 - `hideHint()`, `hide()` (the end screen is open), `clear()`.
 
 ## Uses

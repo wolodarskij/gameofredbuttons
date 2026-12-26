@@ -26,7 +26,7 @@ Connects one core `Match` to the scene, the display and the sound.
 | Event | View |
 | --- | --- |
 | `press` | The cap sinks, the leader leans to the table, the press sound. A dead hand press shows "Dead hand" on the plate. |
-| `malfunction` | The button shakes and smokes, the leader shakes, "Button too small!", the malfunction sound. |
+| `malfunction` | The button shakes and smokes, the leader shakes, a reason on the plate, the malfunction sound. |
 | `restart` | The button is red again. |
 | `fired` | The shot ring and the white screen flash. |
 | `deadHand` | The alarm sound. |
@@ -37,6 +37,14 @@ Connects one core `Match` to the scene, the display and the sound.
 first. The display hides at that moment.
 
 `dispose()`: disposes of the buttons, the leaders and the blasts.
+
+## Malfunction reasons
+
+- `showMalfunction(index)`: shows a reason of `players.<id>.malfunctionReasons` for `TIMING.STATUS_REASON`.
+  A failed dead hand press and an empty list show "Button too small!" for `TIMING.STATUS_TEXT`.
+- `nextReason(id)`: draws a reason from the `caption` stream. `App.unusedReasons` holds the reasons that no
+  fight has shown, so a reason comes again only after all the others of that player.
+- The story takes its malfunction reasons from the ones that the fight showed.
 
 ## Uses
 

@@ -84,14 +84,17 @@ All user-visible text. Keys of the Campaign and the screens:
 - `ui.menu.*Note`, `ui.menu.stamp`, `ui.menu.selected`, `ui.menu.retry`.
 - `ui.help.title`, `ui.help.text`.
 - `ui.challenger.*`: the requisition form, the tyrant ladder, the results and the final victory.
-- `ui.game.you`, `ui.game.player`, `ui.game.cooldown`, `ui.game.hint.challenger`.
+- `ui.game.you`, `ui.game.player`, `ui.game.hint.challenger`.
 - `ui.game.fireChanceNone` and `ui.game.state.*`: the display of a button that cannot fire.
+  `ui.game.state.cooldown` holds the seconds to the restart.
   `ui.game.playerWins`: the result title of Two Players.
 - `ui.stats.*`: the names of the stats on each screen. `ui.challenger.gain`: the gain of one point.
 - `ui.story.doomsdaySilent`: the story line of a dead hand that made no press.
 - `ui.pause.*`: the pause card. `ui.sound.*`: the sound button.
 - `ui.stages`: the names of the six growth stages. `ui.plaque`: the text of the brass plate.
 - `ui.challenger.yourName`: the label of the name field.
+- `players.<id>.malfunctionReasons`: the reasons of a malfunction. The plate shows one at each malfunction,
+  and the story uses the ones that the fight showed. `ui.game.buttonTooSmall` replaces an empty list.
 - `players.challenger`: name ("Player", when the player types none), description, malfunction and success reasons of the challenger.
   The challenger is the leader of a young nuclear country and none of the five tyrants of `data/players.json`.
   `players.challenger.description`, `ui.challenger.intro`, `ui.menu.challengerNote` and the help text `ui.help.text` say this to the player.
