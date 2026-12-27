@@ -97,6 +97,8 @@ All user-visible text. Keys of the Campaign and the screens:
   and the story uses the ones that the fight showed. `ui.game.buttonTooSmall` replaces an empty list.
 - `players.challenger`: name ("Player", when the player types none), description, malfunction and success reasons of the challenger.
   The challenger is the leader of a young nuclear country and none of the five tyrants of `data/players.json`.
+  The last 12 malfunction reasons take their subjects from the film "Dr. Strangelove", the novel "Catch-22",
+  the film "WarGames" and the history of the Cold War. They name no country and no real person.
   `players.challenger.description`, `ui.challenger.intro`, `ui.menu.challengerNote` and the help text `ui.help.text` say this to the player.
 - `editor.*`: the texts of `editor.html`. `editor.field.<file>.<path>` and `editor.stat.<name>` are the
   descriptions of the values in the rules editor.
