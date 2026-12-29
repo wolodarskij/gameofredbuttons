@@ -16,7 +16,6 @@
       "startGame": "Start game",
       "back": "Back",
       "replay": "Replay",
-      "retry": "Fight again",
       "mainMenu": "Main menu",
       "disclaimer": "Parameters were adjusted to the actual state of the militaries nowadays.\nRussian capacities were dismantled and are mostly cardboard now.",
       "stamp": "Top secret",
@@ -24,15 +23,16 @@
     },
     "help": {
       "title": "Operating manual",
-      "text": "Your red button grows while you wait. It needs about two minutes to reach full size.\nA bigger button fires more often. Press too early and it malfunctions.\nThen the button starts again from nothing, and you lost all that time.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nA leader who gets hit may fire back one last time. That is the dead hand.\nThe dead hand presses the button at the size it has then. A small button rarely fires back.\nIt turns your victory into mutually assured destruction.\n\nCampaign: you lead a young nuclear country. You are none of the tyrants. Beat Kim, Putin, Xi, Trump and AGI in this order. Spend requisition points on your button between fights. A lost fight starts again against the same tyrant.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
+      "text": "Your red button grows for one to two minutes. A bigger button fires more often.\nPress too early and it malfunctions. Then it is dead for some seconds and loses more than half of its growth.\nFrom the red glow on, the button can overheat and lose all its growth. The striped part of the meter shows where.\n\nThe button shows its size: a hazard collar, warning lamps, a steel guard, a red glow, and at last the brass plate.\nReliability is the fire chance of a button at full size.\n\nDead hand: a leader who gets hit may fire back once, at the present size of the button.\nIt turns your victory into mutually assured destruction. A dead button rarely does so.\n\nCampaign: you lead a young nuclear country. You are none of the tyrants. Beat Kim, Putin, Xi, Trump and AGI in this order. Spend requisition points on your button between fights. A draw finishes a tyrant too, but gives fewer points than a win. After a loss, you get a point and meet the same tyrant again.\n\nMouse: click your button. Keyboard: SPACE for Player 1, ENTER for Player 2.\nESC pauses a fight. M turns the sound off and on."
     },
     "game": {
       "buttonWorks": "Button works good!",
       "buttonTooSmall": "Button too small!",
+      "buttonOverheated": "Button overheated!",
       "draw": "Mutually assured destruction",
       "fireChance": "Fire chance {percent}%",
       "hint": {
-        "challenger": "Click your button or press SPACE. A bigger button fires more often.",
+        "challenger": "Click your button or press SPACE. A glowing button can overheat.",
         "twoPlayers": "Player 1: SPACE or the mouse. Player 2: ENTER or the mouse.",
         "aiMatch": "Two machines decide. Sit back and watch."
       },
@@ -42,6 +42,7 @@
       "fireChanceNone": "Fire chance --",
       "state": {
         "cooldown": "Dead: {seconds} s",
+        "overheated": "Overheated: {seconds} s",
         "fired": "Fired",
         "destroyed": "Destroyed"
       },
@@ -51,6 +52,7 @@
       "tags": {
         "start": "MATCH",
         "malfunction": "PRESS",
+        "overheat": "HEAT",
         "fired": "PRESS",
         "doomsday": "DEAD HAND",
         "end": "END"
@@ -58,6 +60,8 @@
       "start": "{p1} vs {p2}",
       "malfunction": "{name} | size {radius} | MALFUNCTION: {reason}",
       "malfunctions": "{name} | size {radius} | MALFUNCTION x{count}: {reason}",
+      "overheat": "{name} | size {radius} | OVERHEATED",
+      "overheats": "{name} | size {radius} | OVERHEATED x{count}",
       "genericReason": "button too small",
       "fired": "{name} | size {radius} | FIRED: {reason}",
       "doomsdayFired": "{name} | automatic press | FIRED",
@@ -81,10 +85,12 @@
       "won": "You defeated {name}",
       "lost": "{name} defeated you",
       "draw": "Mutually assured destruction",
-      "lostNote": "Nothing is lost but time. {name} waits at the table again.",
+      "afterDraw": "{name} is finished, and so is your capital. Points from the ministry: {points}.",
+      "afterLoss": "{name} waits at the table again. Points from the ministry: {points}.",
       "continue": "Fill in the requisition",
       "victoryTitle": "The last red button is silent",
       "victoryText": "Every tyrant is finished. You are the only one left with a red button.\nThat makes you the new tyrant.",
+      "victoryDrawText": "Every tyrant is finished. So is your country.\nThe last two buttons fired together.",
       "upgrade": {
         "growth": "Growth",
         "growthNote": "Size gain per second",
@@ -404,9 +410,12 @@
       "rules": {
         "tickMs": "Length of one tick. The other times of the rules count in ticks.",
         "fireExponent": "Exponent of the size part in the fire test. A higher value makes a small button fire less often.",
-        "minRadius": "Start size of each button, at the match start and after a malfunction.",
+        "minRadius": "Start size of each button, at the match start and after it overheats.",
         "pressDelayTicks": "Ticks between a press and its result.",
-        "malfunctionCooldown": "Ticks that a button stays dead after a malfunction.",
+        "malfunctionCooldown": "Ticks that a button stays dead after a malfunction or after it overheats.",
+        "malfunctionKeep": "Part of the growth that a button keeps after a press that did not fire.",
+        "overheatStart": "Part of the way to full size from which a button can overheat.",
+        "overheatRate": "Chance to overheat in one tick at full size. It rises in a straight line from the overheat start.",
         "aiThinkTicks": "Ticks between two decisions of the computer player.",
         "aiJitter": "Part by which the target of the computer player changes, up or down.",
         "aiMaxTarget": "The target of the computer player stays below this part of its best possible chance.",
@@ -418,6 +427,8 @@
         "startStats": "Stats of the player's button before the first fight.",
         "startPoints": "Points before the first fight.",
         "pointsPerWin": "Points after each win.",
+        "pointsPerDraw": "Points after each draw. A draw finishes the tyrant.",
+        "pointsPerLoss": "Points after each loss.",
         "gainPerPoint": {
           "growth": "Growth that one point adds.",
           "reliability": "Reliability that one point adds.",

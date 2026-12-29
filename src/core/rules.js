@@ -34,6 +34,19 @@ export function stageIndex(rules, part) {
     return index;
 }
 
+// Chance that a button overheats in one tick. It is 0 up to rules.overheatStart (a size part) and rises
+// in a straight line to rules.overheatRate at full size.
+export function overheatChance(rules, stats, radius) {
+    const span = 1 - rules.overheatStart;
+    if (span <= 0) return 0;
+    return Math.max(0, (sizePart(rules, stats, radius) - rules.overheatStart) / span) * rules.overheatRate;
+}
+
+// The radius from which a button grows again after a press at the given radius did not fire.
+export function keptRadius(rules, radius) {
+    return rules.minRadius + Math.max(0, radius - rules.minRadius) * rules.malfunctionKeep;
+}
+
 // Ticks from the start size to the full size.
 export function fullSizeTicks(rules, stats) {
     return Math.ceil((stats.maxRadius - rules.minRadius) / stats.growth);

@@ -77,8 +77,22 @@ export class ChallengerRun {
 
     // The challenger won the fight. The next tyrant comes, and the ministry sends points.
     recordWin() {
+        this.finishTyrant(this.config.pointsPerWin);
+    }
+
+    // Both sides died. The tyrant is finished too, but the ministry sends fewer points.
+    recordDraw() {
+        this.finishTyrant(this.config.pointsPerDraw);
+    }
+
+    // The challenger lost the fight. The same tyrant waits, and the ministry sends points for the next try.
+    recordLoss() {
+        this.points += this.config.pointsPerLoss;
+    }
+
+    finishTyrant(points) {
         this.beaten.push(this.opponentId);
         this.index++;
-        if (!this.finished) this.points += this.config.pointsPerWin;
+        if (!this.finished) this.points += points;
     }
 }

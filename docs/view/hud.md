@@ -7,7 +7,8 @@ Path: `src/view/hud.js`
 The display during a fight, in `#hud`.
 
 - One brass plate for each side: the eyebrow (for example "Tyrant 2 of 4" or "Player 1"), the name, the fire
-  chance on an amber display, the stage name, a size meter with a mark at the start of each stage, and a status line.
+  chance on an amber display, the stage name, a size meter, and a status line. The meter has a mark at the start of each stage (`rules.stages`)
+  and stripes from `rules.overheatStart` on, where the button can overheat.
 - The control hint of the mode.
 
 ## Layout
@@ -28,6 +29,7 @@ No plate covers a button or a leader.
 | --- | --- | --- |
 | `destroyed` | The side is dead. | `ui.game.fireChanceNone`, `ui.game.state.destroyed`, an empty meter, a grey plate. |
 | `fired` | The button fired. | `ui.game.fireChanceNone`, `ui.game.state.fired`, an empty meter. |
+| `overheated` | The button overheated. | `ui.game.fireChanceNone`, `ui.game.state.overheated` with the seconds to the restart, an empty meter. |
 | `cooldown` | After a malfunction. | `ui.game.fireChanceNone`, `ui.game.state.cooldown` with the seconds to the restart, an empty meter. |
 
 A button with a press that has no result yet keeps its last values.

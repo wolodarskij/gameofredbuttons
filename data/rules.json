@@ -3,7 +3,10 @@
     "fireExponent": 2.2,
     "minRadius": 10,
     "pressDelayTicks": 1,
-    "malfunctionCooldown": 45,
+    "malfunctionCooldown": 80,
+    "malfunctionKeep": 0.4,
+    "overheatStart": 0.6,
+    "overheatRate": 0.005,
     "aiThinkTicks": 10,
     "aiJitter": 0.3,
     "aiMaxTarget": 0.9,
@@ -15,5 +18,5 @@
         "aiAggression": 6,
         "aiDefence": 9
     },
-    "stages": [0, 0.15, 0.3, 0.5, 0.7, 0.9]
+    "stages": [0, 0.15, 0.3, 0.45, 0.6, 0.85]
 }

@@ -416,25 +416,36 @@ export class App {
 
     challengerEnd(result, tyrant) {
         const run = this.run;
+        const config = this.challengerConfig;
+        const params = { name: tyrant.name };
+        let title;
+        let message;
+        let victory = null;
         if (result.winner === 0) {
             run.recordWin();
-            if (run.finished) {
-                this.screens.endScreen(t("ui.challenger.victoryTitle"), t("ui.challenger.victoryText"), result.story, [
-                    { label: t("ui.menu.mainMenu"), onClick: () => this.showMenu(), primary: true }
-                ]);
-                return;
-            }
-            const message = t("ui.challenger.afterWin", { name: tyrant.name, points: this.challengerConfig.pointsPerWin });
-            this.screens.endScreen(t("ui.challenger.won", { name: tyrant.name }), null, result.story, [
-                { label: t("ui.menu.mainMenu"), onClick: () => this.showMenu() },
-                { label: t("ui.challenger.continue"), onClick: () => this.showRequisition(message), primary: true }
+            title = t("ui.challenger.won", params);
+            message = t("ui.challenger.afterWin", { name: tyrant.name, points: config.pointsPerWin });
+            victory = t("ui.challenger.victoryText");
+        } else if (result.winner === null) {
+            run.recordDraw();
+            title = t("ui.challenger.draw");
+            message = t("ui.challenger.afterDraw", { name: tyrant.name, points: config.pointsPerDraw });
+            victory = t("ui.challenger.victoryDrawText");
+        } else {
+            run.recordLoss();
+            title = t("ui.challenger.lost", params);
+            message = t("ui.challenger.afterLoss", { name: tyrant.name, points: config.pointsPerLoss });
+        }
+        if (run.finished) {
+            this.screens.endScreen(t("ui.challenger.victoryTitle"), victory, result.story, [
+                { label: t("ui.menu.mainMenu"), onClick: () => this.showMenu(), primary: true }
             ]);
             return;
         }
-        const title = result.winner === null ? t("ui.challenger.draw") : t("ui.challenger.lost", { name: tyrant.name });
-        this.screens.endScreen(title, t("ui.challenger.lostNote", { name: tyrant.name }), result.story, [
+        // The form shows the message of a win again. A draw and a loss need it on the end screen too.
+        this.screens.endScreen(title, result.winner === 0 ? null : message, result.story, [
             { label: t("ui.menu.mainMenu"), onClick: () => this.showMenu() },
-            { label: t("ui.menu.retry"), onClick: () => this.fightChallenger(), primary: true }
+            { label: t("ui.challenger.continue"), onClick: () => this.showRequisition(message), primary: true }
         ]);
     }
 

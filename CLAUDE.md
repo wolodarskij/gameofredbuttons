@@ -7,7 +7,7 @@ This document uses ASD-STE100 Simplified Technical English.
 
 Game of Red Buttons is a browser game. World leaders sit at the two ends of a table, each with a red nuclear button.
 Each button grows with time. A bigger button has a higher chance to fire.
-A smaller button has a higher chance to malfunction.
+A smaller button has a higher chance to malfunction. A button near full size can overheat.
 The idea comes from the Trump quote about a nuclear button that is "much bigger and more powerful".
 
 The game is vanilla JavaScript ES modules with three.js. The browser loads the modules through an import map.
@@ -100,12 +100,13 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
    table grows through all stages again and again.
 3. Campaign: the player fights the tyrants in the order of `challenger.json` (Kim, Putin, Xi, Trump, AGI).
    The camera is first person, behind the own button. The tyrant sits at the other end of the table.
-   - A requisition form comes before the first fight and after each win. The player spends points on growth,
+   - A requisition form comes before each fight. The player spends points on growth,
      reliability and dead hand. A point can be taken back on the same form, not later.
      The max size takes no points, because a larger max size only makes a button slower.
    - The player types their own name on the form. The fight and the story show it. The browser keeps it.
      An empty field gives `players.challenger.name` ("Player").
-   - A loss or a draw starts the fight again against the same tyrant. Beaten tyrants stay beaten.
+   - A draw finishes the tyrant too, but gives fewer points than a win.
+   - A loss gives a point. The form opens again, then the fight starts against the same tyrant. Beaten tyrants stay beaten.
    - The run ends after AGI.
 4. Two Players: each player picks a leader. AI Match: the leaders are drawn from the `draw` stream.
    Both modes use a split screen: each half shows the first-person view of one side.
@@ -116,7 +117,9 @@ The documentation of each module is in `docs/`. Start with `docs/index.md`.
    A press sinks the button. The result comes after `pressDelayTicks`.
 6. The fire test compares the `fire` stream with the fire part of the radius at the press.
    - Fired: the side becomes `WINNER`. The other side is killed.
-   - Not fired: the button is dead for `malfunctionCooldown` ticks, then starts again from the start size.
+   - Not fired: the button is dead for `malfunctionCooldown` ticks, then grows again with `malfunctionKeep` of its growth.
+   - A button above `overheatStart` can overheat without a press (`overheat` stream). It is dead for the same time and
+     starts again from the start size.
 7. A killed side that was `ALIVE` uses the dead hand with its `doomsdayChance` (`doomsday` stream).
    The dead hand presses the button one more time. It can turn a victory into a draw.
    The camera of a killed side moves back, so the view shows the blast.
@@ -135,28 +138,31 @@ All numbers are in `data/rules.json` and `data/challenger.json`.
 - Tick: `tickMs` (100 ms).
 - Fire test: `random < reliability * (radius / maxRadius) ^ fireExponent (2.2)`.
   A button at full size fires with the reliability of the side. A button at the start size almost never fires.
-- A button of a leader needs about two minutes to grow to full size. Each screen shows this time as "Full size in".
-- After a malfunction, the button is dead for `malfunctionCooldown` (45) ticks, then it starts again from the start size.
+- A button of a leader needs one to two minutes to grow to full size. Each screen shows this time as "Full size in".
+- After a malfunction, the button is dead for `malfunctionCooldown` (80) ticks, then it keeps `malfunctionKeep` (0.4) of its growth.
+- Overheating: from the size part `overheatStart` (0.6) on, each tick has a chance to overheat. It rises to `overheatRate`
+  (0.005) at full size. The button loses all its growth. The meter shows this part with stripes.
+  `overheatStart` is the start of the stage "Glowing". Keep the two values equal, because the help text names the red glow.
 - Growth stages: `stages` holds the start of each stage as a part of the way to full size.
-  0 Toy, 1 Armed (hazard collar), 2 Hot (warning lamps), 3 Guarded (steel guard), 4 Glowing (red halo),
+  0 Toy, 1 Armed (hazard collar), 2 Hot (warning lamps), 3 Guarded (steel guard), 4 Glowing (red halo, the button can overheat),
   5 Much bigger (sparks and a brass plate). The names are `ui.stages` in `strings.json`.
 - The computer player thinks each `aiThinkTicks` ticks. It presses when its own fire chance is more than its
   target, or when the enemy fire chance is more than its panic value. `aiJitter` changes the target each time.
   `aiMaxTarget` (0.9) keeps the target below the best possible chance.
 - Per-player stats come from `data/players.json`. `defaultStats` in `rules.json` fills missing values.
-- The challenger: `startStats`, `startPoints` (3), `pointsPerWin` (3), `gainPerPoint` for growth, reliability and
+- The challenger: `startStats`, `startPoints` (3), `pointsPerWin` (3), `pointsPerDraw` (1), `pointsPerLoss` (1), `gainPerPoint` for growth, reliability and
   dead hand, and `limits` for the chances.
 - The display shows a button that cannot fire with "Fire chance --" and its state: Dead (cooldown), Fired or Destroyed.
 - Each screen shows the stats of a button with the names of `ui.stats` (`Screens.statsBlock()`).
-- Each system draws from its own named stream: `fire`, `doomsday`, `ai`, `story`, `draw`, `caption`.
+- Each system draws from its own named stream: `fire`, `overheat`, `doomsday`, `ai`, `story`, `draw`, `caption`.
 - Keys: SPACE presses button 1. ENTER presses button 2 in Two Players mode. ESC pauses a fight. M turns the sound off and on.
 
 ## Match log and story
 
-`Match` records these entries: `start`, `press` (radius, fired), `doomsday` (pressed, fired), `end` (winner).
+`Match` records these entries: `start`, `press` (radius, fired), `overheat` (radius), `doomsday` (pressed, fired), `end` (winner).
 A dead hand that made no press has its own story line (`ui.story.doomsdaySilent`).
 `buildStory()` converts them into lines. The sentences come from `ui.story.*` in `strings.json`.
-Consecutive failed presses of one side become one line with a count.
+Consecutive failed presses of one side become one line with a count. Overheated buttons of one side do the same.
 A malfunction shows a random phrase from `players.<id>.malfunctionReasons` on the plate of that side. No phrase
 comes again before all the others of that player. The story uses the phrases that the fight showed.
 A failed dead hand press shows `ui.game.buttonTooSmall`. A press that fires takes a phrase from
@@ -165,6 +171,7 @@ The challenger has its own lists under `players.challenger`.
 
 ## Rules for code changes
 
+- A change of a game rule applies to every mode: Campaign, Two Players and AI Match.
 - Put all user-visible text in `data/strings.json`. Do not write text in JavaScript files.
 - Get text with `t("key")` or `t("key", { name: value })` from `src/view/strings.js`.
 - Do not use the word "Challenger" in the text of the game. It is only the name of the own leader in the code.
@@ -188,6 +195,4 @@ The challenger has its own lists under `players.challenger`.
 
 1. Quotes of the politicians. Put them in `players.<id>.quotes` in `strings.json`.
    Show a random quote when the player presses the button.
-2. The length of a match. Each malfunction removes all the growth. A smaller loss after a malfunction would
-   make the long matches shorter.
-3. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `loadStrings()`.
+2. A second language. Copy `strings.json` to a new file with the same keys. Add a language switch to `loadStrings()`.

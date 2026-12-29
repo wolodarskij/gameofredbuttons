@@ -27,6 +27,7 @@ Connects one core `Match` to the scene, the display and the sound.
 | --- | --- |
 | `press` | The cap sinks, the leader leans to the table, the press sound. A dead hand press shows "Dead hand" on the plate. |
 | `malfunction` | The button shakes and smokes, the leader shakes, a reason on the plate, the malfunction sound. |
+| `overheat` | As `malfunction`, but the plate shows "Button overheated!" for `TIMING.STATUS_TEXT`. |
 | `restart` | The button is red again. |
 | `fired` | The shot ring and the white screen flash. |
 | `deadHand` | The alarm sound. |

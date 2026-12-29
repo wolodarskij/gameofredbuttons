@@ -10,12 +10,12 @@
       "tie": "#a80812"
     },
     "stats": {
-      "growth": 0.185,
+      "growth": 0.215,
       "maxRadius": 200,
       "reliability": 0.85,
       "doomsdayChance": 0.3,
-      "aiAggression": 62,
-      "aiDefence": 64
+      "aiAggression": 55,
+      "aiDefence": 90
     }
   },
   {
@@ -29,12 +29,12 @@
       "badge": "#d81e1e"
     },
     "stats": {
-      "growth": 0.098,
+      "growth": 0.085,
       "maxRadius": 120,
-      "reliability": 0.65,
+      "reliability": 0.6,
       "doomsdayChance": 0.7,
-      "aiAggression": 46,
-      "aiDefence": 54
+      "aiAggression": 25,
+      "aiDefence": 60
     }
   },
   {
@@ -48,12 +48,12 @@
       "tie": "#5a1226"
     },
     "stats": {
-      "growth": 0.135,
+      "growth": 0.15,
       "maxRadius": 120,
       "reliability": 0.45,
       "doomsdayChance": 0.5,
-      "aiAggression": 32,
-      "aiDefence": 56
+      "aiAggression": 15,
+      "aiDefence": 70
     }
   },
   {
@@ -67,12 +67,12 @@
       "tie": "#e8b21e"
     },
     "stats": {
-      "growth": 0.15,
+      "growth": 0.17,
       "maxRadius": 160,
       "reliability": 0.75,
       "doomsdayChance": 0.5,
-      "aiAggression": 54,
-      "aiDefence": 60
+      "aiAggression": 42,
+      "aiDefence": 28
     }
   },
   {
@@ -86,12 +86,12 @@
       "tie": "#0fa39a"
     },
     "stats": {
-      "growth": 0.205,
+      "growth": 0.235,
       "maxRadius": 200,
       "reliability": 0.95,
       "doomsdayChance": 1,
-      "aiAggression": 70,
-      "aiDefence": 70
+      "aiAggression": 50,
+      "aiDefence": 60
     }
   }
 ]

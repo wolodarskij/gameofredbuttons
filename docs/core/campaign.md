@@ -18,6 +18,8 @@ The run of the Campaign: the next tyrant, the points and the upgrade levels of t
 - `snapshot()`: a copy of the levels when the form opens. `canLower(stat, floor)`, `lower(stat, floor)`:
   takes back one point, but not below the snapshot. Points of an earlier form stay spent.
 - `recordWin()`: the next tyrant comes, and `pointsPerWin` points arrive when the run is not finished.
+- `recordDraw()`: the tyrant is finished too, and `pointsPerDraw` points arrive when the run is not finished.
+- `recordLoss()`: the same tyrant waits, and `pointsPerLoss` points arrive.
 - `finished`: true after the last tyrant.
 
 ## Used by

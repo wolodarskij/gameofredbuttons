@@ -7,13 +7,15 @@ import { el } from "./dom.js";
 import { BUTTON_PHASE, SIDE_STATE } from "../core/match.js";
 
 // The state of a button that does not grow. The value is the last part of a ui.game.state key.
-const OFF = { COOLDOWN: "cooldown", FIRED: "fired", DESTROYED: "destroyed" };
+const OFF = { COOLDOWN: "cooldown", OVERHEATED: "overheated", FIRED: "fired", DESTROYED: "destroyed" };
 
 export class Hud {
     // layout: "solo" (plates top and bottom of one view) or "split" (one plate in each view).
     // sides: two objects { name, eyebrow }. hint: the text of the control hint.
-    constructor(root, layout, sides, hint) {
+    // rules: data/rules.json, for the marks of the size meter.
+    constructor(root, layout, sides, hint, rules) {
         this.root = root;
+        this.rules = rules;
         this.root.replaceChildren();
         this.root.className = "hud hud-" + layout;
         this.stages = lookup("ui.stages");
@@ -32,9 +34,16 @@ export class Hud {
         readout.append(chance, stage);
         plate.appendChild(readout);
         const meter = el("div", "meter");
+        // The part of the meter in which the button can overheat.
+        const hot = el("i", "meter-hot");
+        hot.style.left = this.rules.overheatStart * 100 + "%";
         const fill = el("i", "meter-fill");
-        meter.appendChild(fill);
-        for (let i = 1; i < this.stages.length; i++) meter.appendChild(el("b", "tick"));
+        meter.append(hot, fill);
+        for (const start of this.rules.stages.slice(1)) {
+            const tick = el("b", "tick");
+            tick.style.left = start * 100 + "%";
+            meter.appendChild(tick);
+        }
         plate.appendChild(meter);
         const status = el("span", "status");
         plate.appendChild(status);
@@ -46,7 +55,7 @@ export class Hud {
     off(side) {
         if (side.state === SIDE_STATE.DEAD) return OFF.DESTROYED;
         if (side.phase === BUTTON_PHASE.GONE) return OFF.FIRED;
-        if (side.phase === BUTTON_PHASE.COOLDOWN) return OFF.COOLDOWN;
+        if (side.phase === BUTTON_PHASE.COOLDOWN) return side.overheated ? OFF.OVERHEATED : OFF.COOLDOWN;
         return null;
     }
 

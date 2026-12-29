@@ -51,7 +51,7 @@ the input, the sound, the pause and the flow between the screens.
 | `startChallenger()` | Makes a `ChallengerRun`, then the requisition form. |
 | `showRequisition(message)` | Requisition form and tyrant ladder. |
 | `fightChallenger()` | A fight against the next tyrant, first person, the challenger presses. Its name comes from `playerName()`. |
-| `challengerEnd()` | Win: points and next form, or the final victory. Loss or draw: fight the same tyrant again. |
+| `challengerEnd()` | Win or draw: points and the form for the next tyrant, or the final victory. Loss: a point and the form for the same tyrant. |
 | `chooseTwoPlayers()` | Leader choice for Player 1, then Player 2. |
 | `startAiMatch()` | Two different leaders from the `draw` stream. |
 | `startVersus(mode, first, other)` | A split screen match. Replay repeats the request. |

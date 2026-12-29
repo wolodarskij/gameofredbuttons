@@ -2,7 +2,7 @@
 // Exits with code 1 when a test fails.
 
 import { RandomStreams } from "../src/core/rng.js";
-import { firePart, makeStats, stageIndex } from "../src/core/rules.js";
+import { firePart, makeStats, stageIndex, overheatChance, keptRadius } from "../src/core/rules.js";
 import { Match, SIDE_STATE, BUTTON_PHASE } from "../src/core/match.js";
 import { buildStory } from "../src/core/story.js";
 import { ChallengerRun } from "../src/core/campaign.js";
@@ -74,16 +74,37 @@ check("last stage at full size", stageIndex(rules, 1) === rules.stages.length - 
     check("a dead hand that presses a dud records a press that did not fire", entry && entry.pressed === true && entry.fired === false && match.winner === 0);
 }
 
-// A malfunction makes the button dead for the cooldown, then it starts again from the start size.
+// A malfunction makes the button dead for the cooldown, then it keeps a part of its growth.
 {
+    const cool = Object.assign({}, rules, { overheatRate: 0 });
     const never = makeStats(rules, { growth: 1, maxRadius: 100, reliability: 0, doomsdayChance: 0 });
-    const match = new Match(rules, [{ id: "a", stats: never }, { id: "b", stats: never }], new RandomStreams(1));
-    match.step();
+    const match = new Match(cool, [{ id: "a", stats: never }, { id: "b", stats: never }], new RandomStreams(1));
+    for (let i = 0; i < 50; i++) match.step();
     match.press(0);
     match.step();
     check("a failed press starts the cooldown", match.sides[0].phase === BUTTON_PHASE.COOLDOWN);
     for (let i = 0; i < rules.malfunctionCooldown; i++) match.step();
-    check("the button grows again after the cooldown", match.sides[0].phase === BUTTON_PHASE.GROWING && match.sides[0].radius === rules.minRadius + 1);
+    check("the button grows again after the cooldown", match.sides[0].phase === BUTTON_PHASE.GROWING);
+    check("the button keeps a part of its growth", Math.abs(match.sides[0].radius - (rules.minRadius + 50 * rules.malfunctionKeep + 1)) < 1e-9);
+    check("a press at the start size keeps the start size", keptRadius(rules, rules.minRadius) === rules.minRadius);
+}
+
+// A button overheats only above rules.overheatStart. It then loses all its growth.
+{
+    const stats = makeStats(rules, { growth: 1000, maxRadius: 110, reliability: 1, doomsdayChance: 0 });
+    const radiusAt = (part) => rules.minRadius + (stats.maxRadius - rules.minRadius) * part;
+    check("no overheating at the overheat start", overheatChance(rules, stats, radiusAt(rules.overheatStart) - 0.01) === 0);
+    check("the overheat chance is the highest at full size", Math.abs(overheatChance(rules, stats, stats.maxRadius) - rules.overheatRate) < 1e-9);
+    const hot = Object.assign({}, rules, { overheatRate: 1 });
+    const match = new Match(hot, [{ id: "a", stats: stats }, { id: "b", stats: makeStats(rules, { growth: 0 }) }], new RandomStreams(1));
+    const events = match.step();
+    check("a hot button overheats without a press", events.some((e) => e.type === "overheat" && e.side === 0) && match.sides[0].overheated);
+    check("an overheated button takes no press", !match.press(0));
+    check("an overheated button loses all its growth", match.sides[0].restartRadius === rules.minRadius);
+    for (let i = 0; i < 2 * (rules.malfunctionCooldown + 1); i++) match.step();
+    const text = (key, params) => key + (params && params.count ? " x" + params.count : "");
+    const lines = buildStory(match.log, [{ id: "a", name: "A" }, { id: "b", name: "B" }], text, () => [], new RandomStreams(1));
+    check("the story joins the overheated buttons of one side", lines.filter((line) => line.text.startsWith("ui.story.overheats x")).length === 1);
 }
 
 // The run of the Campaign.
@@ -99,7 +120,11 @@ check("last stage at full size", stageIndex(rules, 1) === rules.stages.length - 
     run.recordWin();
     check("a win gives points", run.points === challenger.startPoints + challenger.pointsPerWin);
     check("the second tyrant is Putin", run.opponentId === "putin");
-    run.recordWin();
+    const before = run.points;
+    run.recordLoss();
+    check("a loss gives points and keeps the tyrant", run.points === before + challenger.pointsPerLoss && run.opponentId === "putin");
+    run.recordDraw();
+    check("a draw gives the points of a draw", run.points === before + challenger.pointsPerLoss + challenger.pointsPerDraw);
     check("the third tyrant is Xi", run.opponentId === "xi");
     run.recordWin();
     run.recordWin();

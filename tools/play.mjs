@@ -43,13 +43,14 @@ export function playFight(stats0, stats1, streams) {
     return match;
 }
 
-// Plays one run of the Campaign. Returns { won, fights, ticks, losses }.
+// Plays one run of the Campaign. Returns { won, fights, ticks, draws, losses }.
 export function playRun(seed) {
     const streams = new RandomStreams(seed);
     const run = new ChallengerRun(challenger);
     const turn = { next: 0 };
     let fights = 0;
     let ticks = 0;
+    let draws = 0;
     const losses = {};
     while (!run.finished && fights < MAX_FIGHTS) {
         spendAll(run, turn);
@@ -63,11 +64,15 @@ export function playRun(seed) {
         ticks += match.tick;
         if (match.winner === 0) {
             run.recordWin();
+        } else if (match.winner === null) {
+            draws++;
+            run.recordDraw();
         } else {
+            run.recordLoss();
             losses[tyrant.id] = (losses[tyrant.id] || 0) + 1;
         }
     }
-    return { won: run.finished, fights: fights, ticks: ticks, losses: losses, finalHash: hashLog(streams, run) };
+    return { won: run.finished, fights: fights, ticks: ticks, draws: draws, losses: losses, finalHash: hashLog(streams, run) };
 }
 
 // A short hash of the end state, for the determinism test.
@@ -87,16 +92,18 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         let wins = 0;
         let fights = 0;
         let minutes = 0;
+        let draws = 0;
         const losses = {};
         for (let s = 1; s <= seeds; s++) {
             const result = playRun(s);
             if (result.won) wins++;
             fights += result.fights;
+            draws += result.draws;
             minutes += result.ticks * rules.tickMs / 60000;
             for (const id in result.losses) losses[id] = (losses[id] || 0) + result.losses[id];
         }
         console.log("runs " + seeds + " | finished " + wins + " | fights per run " + (fights / seeds).toFixed(1) +
-            " | minutes per run " + (minutes / seeds).toFixed(1) + " | losses " + JSON.stringify(losses));
+            " | minutes per run " + (minutes / seeds).toFixed(1) + " | draws " + draws + " | losses " + JSON.stringify(losses));
     } else {
         const result = playRun(seed === null ? 1 : seed);
         console.log(JSON.stringify(result));

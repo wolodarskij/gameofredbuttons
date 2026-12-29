@@ -2,13 +2,13 @@
 // The match advances in ticks. It takes commands (press) and emits events.
 // It holds no timer, no picture and no input: the view drives it with step().
 
-import { firePart, fireChance, sizePart, stageIndex } from "./rules.js";
+import { firePart, fireChance, sizePart, stageIndex, overheatChance, keptRadius } from "./rules.js";
 import { aiWantsPress } from "./ai.js";
 
 export const SIDE_STATE = { DEAD: 0, ALIVE: 1, WINNER: 2 };
 
 // GROWING: the button grows and takes presses. PRESSED: the result of a press is not known yet.
-// COOLDOWN: the button malfunctioned and is dead for a time. GONE: the button fired, or its side is dead.
+// COOLDOWN: the button malfunctioned or overheated and is dead for a time. GONE: the button fired, or its side is dead.
 export const BUTTON_PHASE = { GROWING: "growing", PRESSED: "pressed", COOLDOWN: "cooldown", GONE: "gone" };
 
 export class Match {
@@ -31,6 +31,10 @@ export class Match {
             phase: BUTTON_PHASE.GROWING,
             radius: rules.minRadius,
             pendingRadius: null,
+            // The radius after the cooldown.
+            restartRadius: rules.minRadius,
+            // True while the cooldown comes from overheating.
+            overheated: false,
             pressTimer: 0,
             cooldown: 0,
             thinkTimer: 0
@@ -103,6 +107,11 @@ export class Match {
         if (side.state !== SIDE_STATE.ALIVE) return;
         if (side.phase === BUTTON_PHASE.GROWING) {
             side.radius = Math.min(side.radius + side.stats.growth, side.stats.maxRadius);
+            const risk = overheatChance(this.rules, side.stats, side.radius);
+            if (risk > 0 && this.streams.next("overheat") < risk) {
+                this.overheat(side);
+                return;
+            }
             if (side.ai) {
                 side.thinkTimer++;
                 if (side.thinkTimer >= this.rules.aiThinkTicks) {
@@ -117,11 +126,29 @@ export class Match {
             side.cooldown--;
             if (side.cooldown <= 0) {
                 side.phase = BUTTON_PHASE.GROWING;
-                side.radius = this.rules.minRadius;
+                side.radius = side.restartRadius;
+                side.overheated = false;
                 side.thinkTimer = 0;
                 this.emit({ type: "restart", side: side.index });
             }
         }
+    }
+
+    // The button is dead for the cooldown. Then it grows again from restartRadius.
+    coolDown(side, restartRadius, overheated) {
+        side.phase = BUTTON_PHASE.COOLDOWN;
+        side.cooldown = this.rules.malfunctionCooldown;
+        side.radius = this.rules.minRadius;
+        side.restartRadius = restartRadius;
+        side.overheated = overheated;
+    }
+
+    // A button that is too hot malfunctions without a press and loses all its growth.
+    overheat(side) {
+        const radius = Math.round(side.radius);
+        this.coolDown(side, this.rules.minRadius, true);
+        this.record({ type: "overheat", side: side.index, radius: radius });
+        this.emit({ type: "overheat", side: side.index, radius: radius });
     }
 
     // The button goes down. The result comes after rules.pressDelayTicks ticks.
@@ -156,8 +183,7 @@ export class Match {
         }
 
         if (wasAlive) {
-            side.phase = BUTTON_PHASE.COOLDOWN;
-            side.cooldown = this.rules.malfunctionCooldown;
+            this.coolDown(side, keptRadius(this.rules, radius), false);
             this.emit({ type: "malfunction", side: side.index, radius: radius });
         } else {
             // The dead hand did not fire. The match ends.

@@ -11,20 +11,22 @@ export function formatTime(ms) {
     return String(minutes).padStart(2, "0") + ":" + String(seconds).padStart(2, "0") + "." + tenths;
 }
 
-// Groups the failed presses of each side into one entry.
+// Groups the failed presses of each side into one entry, and the overheated buttons of each side into another.
 // A fired button or a dead hand roll closes the open groups.
 export function compressLog(log) {
     const result = [];
     let open = new Map();
     for (const entry of log) {
-        if (entry.type === "press" && !entry.fired) {
-            const group = open.get(entry.side);
+        const type = entry.type === "press" && !entry.fired ? "malfunctions" : (entry.type === "overheat" ? "overheats" : null);
+        if (type) {
+            const key = type + entry.side;
+            const group = open.get(key);
             if (group) {
                 group.count++;
                 group.radius = Math.max(group.radius, entry.radius);
             } else {
-                const item = { type: "malfunctions", side: entry.side, count: 1, radius: entry.radius, time: entry.time };
-                open.set(entry.side, item);
+                const item = { type: type, side: entry.side, count: 1, radius: entry.radius, time: entry.time };
+                open.set(key, item);
                 result.push(item);
             }
             continue;
@@ -69,6 +71,13 @@ export function buildStory(log, sides, text, list, streams) {
                     count: entry.count,
                     radius: entry.radius,
                     reason: reason(entry.side, "malfunctionReasons", "ui.story.genericReason")
+                })));
+                break;
+            case "overheats":
+                lines.push(line(entry, "overheat", text(entry.count === 1 ? "ui.story.overheat" : "ui.story.overheats", {
+                    name: sides[entry.side].name,
+                    count: entry.count,
+                    radius: entry.radius
                 })));
                 break;
             case "press":

@@ -2,17 +2,19 @@
     "id": "challenger",
     "order": ["kim", "putin", "xi", "trump", "agi"],
     "startStats": {
-        "growth": 0.098,
+        "growth": 0.14,
         "maxRadius": 120,
-        "reliability": 0.40,
-        "doomsdayChance": 0.3
+        "reliability": 0.6,
+        "doomsdayChance": 0.25
     },
     "startPoints": 3,
     "pointsPerWin": 3,
+    "pointsPerDraw": 1,
+    "pointsPerLoss": 1,
     "gainPerPoint": {
-        "growth": 0.0224,
-        "reliability": 0.08,
-        "doomsdayChance": 0.15
+        "growth": 0.006,
+        "reliability": 0.03,
+        "doomsdayChance": 0.25
     },
     "limits": {
         "reliability": 1,

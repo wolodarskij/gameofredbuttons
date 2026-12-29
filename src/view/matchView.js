@@ -53,7 +53,7 @@ export class MatchView {
             return leader;
         });
 
-        this.hud = new Hud(app.hudRoot, setup.layout, setup.sides, setup.hint);
+        this.hud = new Hud(app.hudRoot, setup.layout, setup.sides, setup.hint, this.rules);
         this.syncButtons();
     }
 
@@ -126,6 +126,13 @@ export class MatchView {
                     if (leader) leader.flinch();
                     this.stages[event.side] = 0;
                     this.showMalfunction(event.side);
+                    break;
+                case "overheat":
+                    button.malfunction();
+                    sound.malfunction(event.side);
+                    if (leader) leader.flinch();
+                    this.stages[event.side] = 0;
+                    this.hud.status(event.side, t("ui.game.buttonOverheated"), "bad", this.clock + TIMING.STATUS_TEXT);
                     break;
                 case "restart":
                     button.restart();

@@ -10,12 +10,15 @@ The rule numbers of every mode.
 | `fireExponent` | 2.2 | Exponent of the size part in the fire test. |
 | `minRadius` | 10 | Start size of each button. |
 | `pressDelayTicks` | 1 | Ticks between a press and its result. |
-| `malfunctionCooldown` | 45 | Ticks that a button stays dead after a malfunction. |
+| `malfunctionCooldown` | 80 | Ticks that a button stays dead after a malfunction or after it overheats. |
+| `malfunctionKeep` | 0.4 | Part of the growth that a button keeps after a press that did not fire. |
+| `overheatStart` | 0.6 | Part of the way to full size from which a button can overheat. It is the start of the stage "Glowing". |
+| `overheatRate` | 0.005 | Chance to overheat in one tick at full size. |
 | `aiThinkTicks` | 10 | Ticks between two decisions of the computer player. |
 | `aiJitter` | 0.3 | Part by which the target of the computer player changes. |
 | `aiMaxTarget` | 0.9 | The target stays below this part of the best possible chance. |
 | `defaultStats` | object | Fills the missing stats of a leader. |
-| `stages` | `[0, 0.15, 0.3, 0.5, 0.7, 0.9]` | Start of each growth stage, as a part of the way to full size. |
+| `stages` | `[0, 0.15, 0.3, 0.45, 0.6, 0.85]` | Start of each growth stage, as a part of the way to full size. |
 
 ## `data/players.json`
 
@@ -33,8 +36,18 @@ The five leaders `trump`, `kim`, `putin`, `xi` and `agi`: `id`, `image`, `countr
 | `xi` | Black suit, white shirt, golden yellow tie. |
 | `agi` | Grey suit, black shirt, turquoise tie. |
 
-`xi` (picture `svg/xi.svg`) has growth 0.15, max size 160, reliability 0.75, dead hand 0.5, `aiAggression` 54
-and `aiDefence` 60.
+`xi` (picture `svg/xi.svg`) has growth 0.17, max size 160, reliability 0.75, dead hand 0.5, `aiAggression` 42
+and `aiDefence` 28.
+
+Each leader has a press habit:
+
+| Leader | `aiAggression` | `aiDefence` | Habit |
+| --- | --- | --- | --- |
+| `kim` | 25 | 60 | Presses early. |
+| `putin` | 15 | 70 | Presses often with a small button. |
+| `xi` | 42 | 28 | Presses when the enemy button becomes dangerous. |
+| `trump` | 55 | 90 | Waits for a big button. |
+| `agi` | 50 | 60 | Presses before its button becomes too hot. |
 
 ## `data/maps.json`
 
@@ -58,10 +71,12 @@ lines. A line is a flat list `x, y, x, y` from the center of the region, in part
 | --- | --- |
 | `id` | `challenger`. The key of the text under `players.challenger`. |
 | `order` | The tyrants of a run: `kim`, `putin`, `xi`, `trump`, `agi`. |
-| `startStats` | Growth 0.098, max size 120, reliability 0.40, dead hand 0.3. |
+| `startStats` | Growth 0.14, max size 120, reliability 0.6, dead hand 0.25. |
 | `startPoints` | 3 points before the first fight. |
 | `pointsPerWin` | 3 points after each win. |
-| `gainPerPoint` | +0.0224 growth, +0.08 reliability, +0.15 dead hand. The max size takes no points. |
+| `pointsPerDraw` | 1 point after a draw. The draw finishes the tyrant. |
+| `pointsPerLoss` | 1 point after a loss. |
+| `gainPerPoint` | +0.006 growth, +0.03 reliability, +0.25 dead hand. The max size takes no points. |
 | `limits` | Reliability and dead hand stop at 1. |
 | `botAggression`, `botDefence` | The computer player that plays the challenger in `tools/play.mjs`. |
 
@@ -81,13 +96,16 @@ tyrants) have their own fields. A missing `unit` shows no unit. The unit names a
 
 All user-visible text. Keys of the Campaign and the screens:
 
-- `ui.menu.*Note`, `ui.menu.stamp`, `ui.menu.selected`, `ui.menu.retry`.
+- `ui.menu.*Note`, `ui.menu.stamp`, `ui.menu.selected`.
 - `ui.help.title`, `ui.help.text`.
 - `ui.challenger.*`: the requisition form, the tyrant ladder, the results and the final victory.
 - `ui.game.you`, `ui.game.player`, `ui.game.hint.challenger`.
 - `ui.game.fireChanceNone` and `ui.game.state.*`: the display of a button that cannot fire.
   `ui.game.state.cooldown` holds the seconds to the restart.
   `ui.game.playerWins`: the result title of Two Players.
+- `ui.game.state.overheated`, `ui.game.buttonOverheated`, `ui.story.overheat`, `ui.story.overheats`: a button that overheated.
+- `ui.challenger.afterWin`, `afterDraw`, `afterLoss`: the message of the form after a fight.
+  `ui.challenger.victoryText`, `victoryDrawText`: the text of a run that ends with a win or with a draw.
 - `ui.stats.*`: the names of the stats on each screen. `ui.challenger.gain`: the gain of one point.
 - `ui.story.doomsdaySilent`: the story line of a dead hand that made no press.
 - `ui.pause.*`: the pause card. `ui.sound.*`: the sound button.

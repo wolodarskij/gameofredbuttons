@@ -844,9 +844,16 @@ button:focus-visible {
     height: 0.45rem;
     background: #17150f;
     border-radius: 2px;
-    display: flex;
-    justify-content: space-evenly;
     overflow: hidden;
+}
+
+/* The part of the meter in which the button can overheat. */
+.meter-hot {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background: repeating-linear-gradient(135deg, var(--red-dark) 0 0.15rem, #17150f 0.15rem 0.4rem);
 }
 
 .meter-fill {
@@ -858,7 +865,9 @@ button:focus-visible {
 }
 
 .meter .tick {
-    position: relative;
+    position: absolute;
+    top: 0;
+    bottom: 0;
     width: 1px;
     background: rgba(255, 176, 0, 0.5);
 }
